@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a35">
+  <meta name="description" content="Minerva — przerwa techniczna. Wrócimy wkrótce.">
+  <title>Przerwa techniczna — Minerva</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1226;
+      --panel: rgba(21, 33, 62, .78);
+      --text: #f5f7ff;
+      --muted: #aab5d0;
+      --accent: #8da7ff;
+      --line: rgba(255,255,255,.1);
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 18% 15%, rgba(86,117,220,.22), transparent 38%),
+        radial-gradient(ellipse at 85% 85%, rgba(72,104,188,.18), transparent 40%),
+        var(--bg);
+    }
+    .orb {
+      position: fixed; width: 420px; height: 420px; border-radius: 50%;
+      border: 1px solid rgba(141,167,255,.12);
+      pointer-events: none; animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb::before, .orb::after {
+      content: ""; position: absolute; inset: 34px; border: 1px solid rgba(141,167,255,.1); border-radius: 50%;
+    }
+    .orb::after { inset: 78px; }
+    .orb.one { top: -245px; right: -120px; }
+    .orb.two { width: 300px; height: 300px; bottom: -190px; left: -90px; animation-delay: -5s; }
+    main {
+      position: relative; width: min(100%, 620px); padding: 58px 42px 44px;
+      text-align: center; border: 1px solid var(--line); border-radius: 28px;
+      background: var(--panel); backdrop-filter: blur(18px);
+      box-shadow: 0 28px 90px rgba(0,0,0,.32);
+      animation: appear .7s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px; margin-bottom: 42px;
+      color: #dce5ff; font-weight: 750; letter-spacing: .12em; font-size: 13px;
+      text-transform: uppercase;
+    }
+    .mark {
+      width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: 12px; color: #101a35; font-weight: 900; font-size: 20px;
+      background: linear-gradient(145deg, #c6d3ff, #7895f4);
+      box-shadow: 0 5px 22px rgba(116,145,255,.3);
+    }
+    .symbol {
+      width: 76px; height: 76px; margin: 0 auto 27px; position: relative;
+      display: grid; place-items: center;
+    }
+    .symbol::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid rgba(141,167,255,.17); border-top-color: var(--accent);
+      animation: spin 1.8s linear infinite;
+    }
+    .symbol::after {
+      content: ""; position: absolute; inset: 10px; border-radius: 50%;
+      border: 1px solid rgba(141,167,255,.18);
+    }
+    .symbol svg { width: 27px; height: 27px; color: #b8c8ff; }
+    h1 { margin: 0 0 14px; font-size: clamp(29px, 6vw, 43px); line-height: 1.12; letter-spacing: -.04em; }
+    p { margin: 0 auto; max-width: 410px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .status {
+      display: inline-flex; align-items: center; gap: 9px; margin-top: 32px;
+      padding: 10px 15px; border: 1px solid var(--line); border-radius: 999px;
+      color: #cbd6f3; font-size: 12px; letter-spacing: .04em;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #91aaff; box-shadow: 0 0 12px #91aaff; }
+    footer { margin-top: 34px; color: #74819f; font-size: 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes appear { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes drift { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(18px,12px,0) rotate(8deg); } }
+    @media (max-width: 520px) {
+      body { padding: 16px; }
+      main { padding: 43px 24px 34px; border-radius: 23px; }
+      .brand { margin-bottom: 35px; }
+      p { font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one" aria-hidden="true"></div>
+  <div class="orb two" aria-hidden="true"></div>
+  <main>
+    <div class="brand"><span class="mark">M</span><span>Minerva</span></div>
+    <div class="symbol" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 8v4l2.7 1.8"/><circle cx="12" cy="12" r="8.5"/>
+      </svg>
+    </div>
+    <h1>Przerwa techniczna</h1>
+    <p>Przepraszamy za niedogodności. Pracujemy nad tym, aby Minerva jak najszybciej znów była dostępna.</p>
+    <div class="status"><span class="dot"></span> Trwają prace serwisowe</div>
+    <footer>Dziękujemy za cierpliwość.</footer>
+  </main>
+</body>
+</html>
