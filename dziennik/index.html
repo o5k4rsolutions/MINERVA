@@ -602,7 +602,7 @@ tr.today td{background:#FFF6E0}.att .myc,.myc{background:#FFF4D6!important}
 @media(min-width:768px) and (max-width:1099px){
  .side{width:80px!important}
  .side>div.p-4:first-child{padding:1rem .6rem}.side>div.p-4:first-child img{display:none}
- .side>div.p-4:first-child:before{content:"M";display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:0 auto;border-radius:15px;background:linear-gradient(135deg,#F5A524,#FFC55C);color:#1E2A78;font-weight:800;font-size:1.4rem}
+ .side>div.p-4:first-child:before{content:"";display:block;width:48px;height:48px;margin:0 auto;border-radius:14px;background:url(icons/icon-192.png) center/cover no-repeat,url(https://dziennik-minerva.pages.dev/themes/icon-dark.svg) center/cover no-repeat,#1E2A78}
  .side>div.px-4,.side>div.border-t,.side .ng{display:none}
  .side .nv{position:relative;justify-content:center;padding:.85rem 0;margin:3px 10px;width:calc(100% - 20px)}.side .nv span{display:none}
  .side .nv .ic{width:1.5em;height:1.5em}.side .nv em{position:absolute;top:4px;right:8px;margin:0}
@@ -702,9 +702,43 @@ td,th{overflow-wrap:break-word}.tag,.chip{max-width:100%;white-space:normal;line
 .gc.gnk{background:#fef3c7!important;color:#92400e!important;font-size:.74rem}
 .tile small.mu{font-size:.74rem;font-weight:500;line-height:1.3}
 </style>
+<style id="v57">
+/* v57: wagi, splash, offline, mobile */
+#splash{background:linear-gradient(160deg,#1E2A78,#0d1445)!important}
+#splash .sp-c{display:flex;flex-direction:column;align-items:center;gap:2.2rem;width:100%;padding:0 8vw}
+#splash .sp-logo{width:min(70vw,340px);animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+#splash .sp-logo img{display:block;width:100%;height:auto}
+#splash .sp-bot{position:relative;width:100%;height:68px;display:flex;align-items:center;justify-content:center}
+#splash .sp-ring{position:absolute;width:60px;height:60px;transform:rotate(-90deg);animation:spRot 2.2s linear infinite;transition:opacity .4s,scale .4s}
+#splash .sp-bg{fill:none;stroke:#ffffff26;stroke-width:3}
+#splash .sp-fg{fill:none;stroke:#F5A524;stroke-width:3;stroke-linecap:round;stroke-dasharray:126;stroke-dashoffset:126;animation:spDraw 1.8s ease-in-out infinite}
+#splash .sp-wel{position:absolute;display:flex;align-items:center;justify-content:center;gap:.6rem;color:#fff;font-weight:700;font-size:1.2rem;white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity .5s .25s,transform .5s .25s}
+#splash .sp-wel img{height:1.7rem;width:auto;display:block}
+#splash.ok .sp-ring{opacity:0;scale:.5}
+#splash.ok .sp-wel{opacity:1;transform:none}
+@keyframes spIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes spRot{to{transform:rotate(270deg)}}
+@keyframes spDraw{0%{stroke-dashoffset:126}50%{stroke-dashoffset:0}100%{stroke-dashoffset:-126}}
+#off,#gate{background:linear-gradient(160deg,#1E2A78,#0d1445)!important}
+#off .offi{position:relative;width:96px;height:96px;margin:0 auto 1.4rem}
+#off .offi img{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 30px -10px #000a}
+#off .offi svg{position:absolute;right:-10px;bottom:-10px;width:44px;height:44px;margin:0;padding:9px;border-radius:50%;background:#e11d48;border:3px solid #1E2A78}
+#off button,#gate button{background:linear-gradient(135deg,#FFB93B,#F5A524)!important;color:#2a1b00!important;box-shadow:0 10px 24px -12px #F5A524}
+#gate .bx{background:#ffffff12;border:1px solid #ffffff22;border-radius:24px;padding:1.6rem 1.3rem}
+#gate li{background:#ffffff10;border-radius:12px;padding:.6rem .8rem;list-style-position:inside}
+#gate ol{padding-left:0}
+.pwx{display:block}
+@media(max-width:767px){
+ body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ input[type=text],input[type=password],textarea,.inp{font-size:16px!important}
+ .btn,.gh{min-height:44px}.btn.sm,.gh.sm{min-height:38px}
+ .ddb{min-height:46px}
+ .att td,.att th{padding:.4rem .3rem}
+}
+</style>
 </head>
 <body>
-<div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
+<div id="off" role="alert"><div class="bx"><div class="offi"><img src="icons/icon-192.png" alt="" onerror="this.style.display='none'"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg></div><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci sam, gdy tylko sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
 <div id="gate"><div class="bx"><img src="icons/icon-192.png" alt="" onerror="this.style.display='none'"><h2>Dziennik działa tylko jako aplikacja</h2><p>W przeglądarce na telefonie dziennik jest wyłączony. Zainstaluj go, a potem otwórz z ikony na ekranie głównym.</p><div id="gst"></div></div></div>
 <script>
 (function(){var o=document.getElementById('off');
@@ -716,7 +750,7 @@ window.offShow=function(){o.classList.add('on')};
 })();
 </script>
 
-<div id="splash"><i class="orb o1"></i><i class="orb o2"></i><i class="ring"></i><i class="ring r2"></i><i class="spin"></i><i class="pt" style="--x:8%;--d:0s;--s:5px"></i><i class="pt" style="--x:22%;--d:1.2s;--s:7px"></i><i class="pt" style="--x:37%;--d:0.5s;--s:4px"></i><i class="pt" style="--x:52%;--d:2.1s;--s:6px"></i><i class="pt" style="--x:66%;--d:0.8s;--s:5px"></i><i class="pt" style="--x:81%;--d:1.7s;--s:7px"></i><i class="pt" style="--x:93%;--d:0.3s;--s:4px"></i><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="pgw"><div class="pgb"><i></i></div><div class="pgm"><span>Łączenie z dziennikiem</span><span>Wczytywanie planu lekcji</span><span>Sprawdzanie ocen i frekwencji</span><span>Prawie gotowe</span></div></div><div class="sfoot">Dziennik elektroniczny</div></div>
+<div id="splash"><div class="sp-c"><div class="sp-logo"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp-bot"><svg class="sp-ring" viewBox="0 0 50 50"><circle class="sp-bg" cx="25" cy="25" r="20"/><circle class="sp-fg" cx="25" cy="25" r="20"/></svg><div class="sp-wel"><span>Witamy w</span><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div></div></div></div>
 <script>document.getElementById('splash').classList.add('on')</script>
 <div class="md:flex min-h-screen">
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
@@ -857,7 +891,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const PREFK=[['grades','Nowe oceny'],['attendance','Nieobecności i spóźnienia'],['messages','Nowe wiadomości'],['announcements','Nowe ogłoszenia'],['notes','Uwagi i pochwały'],['plan','Zmiany w planie lekcji'],['justifications','Usprawiedliwienia']];
 function pwaInit(){
   const t=new URLSearchParams(location.search).get('tab');if(t&&t!==tab&&['gr','at','msg','ann','nt','pl','js'].includes(t))go(t);
-  if(MOBILE&&!STANDALONE)installSheet(false)}
+  if(MOBILE&&!STANDALONE)installSheet(false);else notifAuto()}
 function installSheet(force){
   if(!force){try{if(Date.now()<+localStorage.getItem('instHide'))return}catch{}}
   const sh='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
@@ -872,12 +906,12 @@ const doInstall=async()=>{if(!deferredInstall)return;deferredInstall.prompt();aw
 const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 async function pushState(){if(!PUSH_OK)return IOS&&!STANDALONE?'ios-install':'unsupported';if(IOS&&!STANDALONE)return 'ios-install';if(Notification.permission==='denied')return 'denied';
   const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();return s&&Notification.permission==='granted'?'on':'off'}
-async function pushOn(){
-  if(VAPID_PUBLIC.startsWith('WKLEJ'))return warn('Brak klucza VAPID w kodzie (VAPID_PUBLIC).');
-  try{const p=await Notification.requestPermission();if(p!=='granted')return warn('Powiadomienia są zablokowane. Zezwól na nie w ustawieniach telefonu lub przeglądarki.');
+async function pushOn(auto){
+  if(VAPID_PUBLIC.startsWith('WKLEJ'))return auto?0:warn('Brak klucza VAPID w kodzie (VAPID_PUBLIC).');
+  try{const p=await Notification.requestPermission();if(p!=='granted')return auto?0:warn('Powiadomienia są zablokowane. Zezwól na nie w ustawieniach telefonu lub przeglądarki.');
     const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUBLIC)});
     const j=s.toJSON(),x=await sb.rpc('register_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,200)});if(x.error)throw x.error;
-    toast('Powiadomienia włączone na tym urządzeniu');rr()}catch(e){warn('Nie udało się włączyć powiadomień: '+(e.message||e))}}
+    toast('Powiadomienia włączone na tym urządzeniu');auto||rr()}catch(e){if(!auto)warn('Nie udało się włączyć powiadomień: '+(e.message||e))}}
 async function pushOff(silent){
   if(!PUSH_OK)return;const r=await navigator.serviceWorker.ready,s=await r.pushManager.getSubscription();if(!s)return;
   await sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe();if(!silent){toast('Powiadomienia wyłączone na tym urządzeniu');rr()}}
@@ -1204,8 +1238,8 @@ V.gr=async()=>{
   const barM=`<div class="flex flex-wrap gap-2 mb-3 np"><button class="gh sm" onclick="gmode='list';rr()">${ic('back')} Przedmioty</button>${seg('gm',[['one','Oceny'],['bulk','Seryjnie'],['term','Okresowe']],gmode,k=>{gmode=k;rr()})}<button class="gh sm" onclick="atFor('${t.id}')">Frekwencja</button></div>`,ttlM=esc(cn(t.class_id))+' · '+esc(sn(t.subject_id));
   if(!sts.length)return pn('Szczegóły lekcji',bar+'<p class="em">W tej klasie nie ma jeszcze uczniów.</p>','','gr');
   if(gmode==='bulk'){
-    const W=LNS().map(n=>[String(n),'Waga '+n]),PR=['Sprawdzian','Kartkówka','Odpowiedź ustna','Praca domowa','Aktywność'];
-    return pn(isM()?'Oceny seryjne · '+ttlM:'Oceny seryjne',(isM()?barM:bar)+`<div class="grid md:grid-cols-3 gap-3 mb-2"><div><label class="lb">Za co</label><input type="text" id="bc"></div><div><label class="lb">Waga</label>${dd('bw',W,GW,{on:x=>GW=x})}</div><div><label class="lb">Data</label>${dp('bd',isoL(new Date()))}</div></div><div class="mb-3">${PR.map(x=>`<button class="gh sm mr-1 mb-1" onclick="$('#bc').value='${x}';dirty=true">${x}</button>`).join('')}</div>`
+    const W=WOPT(),PR=PRN();
+    return pn(isM()?'Oceny seryjne · '+ttlM:'Oceny seryjne',(isM()?barM:bar)+`<div class="grid md:grid-cols-3 gap-3 mb-2"><div><label class="lb">Za co</label><input type="text" id="bc"></div><div><label class="lb">Waga</label>${dd('bw',W,GW,{on:x=>GW=x})}</div><div><label class="lb">Data</label>${dp('bd',isoL(new Date()))}</div></div><div class="mb-3">${PR.map(x=>`<button class="gh sm mr-1 mb-1" onclick="prSet('${x}','bc','bw')">${x} <span class="mu">· ${PRW()[x]??1}</span></button>`).join('')}<button class="gh sm mb-1" onclick="prEdit()">Domyślne wagi</button></div>`
      +(isM()?bulkM(sts,by):'')+tblB(['Nr','Nazwisko i imię','Dotychczasowe oceny','Średnia','Nowa ocena'],sts.map((p,i)=>`<tr><td class="mu">${i+1}</td><td style="white-space:nowrap"><b>${esc(ln(p.id))}</b></td><td>${chips(by(p))}</td><td>${fa(wavg(by(p)))}</td><td><input type="text" class="ni inp" data-s="${p.id}" placeholder="np. 4+, NB, BP, 18/20" maxlength="8" style="max-width:150px" onkeydown="if(event.key==='Enter'){event.preventDefault();$$('.ni')[${i+1}]?.focus()}"></td></tr>`))+(isM()?'<div class="abar"><button class="btn" style="flex:1;justify-content:center" onclick="saveGrades()">Zapisz wpisane oceny</button></div>':`<button class="btn mt-3" onclick="saveGrades()">Zapisz wpisane oceny</button>`),'','gr');
   }
   
@@ -1905,7 +1939,7 @@ const gfix=()=>$$('#main .gc,#modal .gc').forEach(b=>{const m=(b.getAttribute('o
 function gmShow(k){$('#gm_g').style.display=k==='grade'?'':'none';$('#gm_p').style.display=k==='pts'?'':'none';$('#gm_c').style.display=k==='pct'?'':'none'}
 function gradeModal(stu,gid,cor){
   const old=gid?GR[gid]:null,base=cor?GR[cor]:null,t=T.find(x=>x.id===curT),td=isoL(new Date()),v0=old?String(old.value):'',m=old&&v0.match(/^([1-6])([+-])?$/),
-   W=LNS().map(n=>[String(n),'Waga '+n]),PR=['Sprawdzian','Kartkówka','Odpowiedź ustna','Praca domowa','Aktywność'];
+   W=WOPT(old&&old.weight),PR=PRN();
   let mode='grade',pa='',pb='',pc='';
   if(v0==='+')mode='plus';else if(v0==='-')mode='minus';else if(v0==='NB'||v0==='BP')mode=v0;else if(/^[\d.]+\/[\d.]+$/.test(v0)){mode='pts';[pa,pb]=v0.split('/')}else if(/%$/.test(v0)){mode='pct';pc=v0.slice(0,-1)}
   FV.gnum=m?+m[1]:0;
@@ -1916,8 +1950,8 @@ function gradeModal(stu,gid,cor){
    <div class="mb-3">${seg('gmod',[['','bez znaku'],['+','plus +'],['-','minus -']],m?m[2]||'':'',()=>{})}</div></div>
    <div id="gm_p" class="grid grid-cols-2 gap-3 mb-3" style="display:none"><div><label class="lb">Punkty</label><input type="text" id="gpa" class="inp" value="${esc(pa)}"></div><div><label class="lb">Maksimum</label><input type="text" id="gpb" class="inp" value="${esc(pb)}"></div></div>
    <div id="gm_c" class="mb-3" style="display:none"><label class="lb">Procent (np. 85)</label><input type="text" id="gpc" class="inp" value="${esc(pc)}"></div>
-   <div class="grid grid-cols-2 gap-3"><div><label class="lb">Waga</label>${dd('gw2',W,old?String(old.weight):String(base?.weight||GW))}</div><div><label class="lb">Data</label>${dp('gd',old?isoL(new Date(old.created_at)):td)}</div></div>
-   <label class="lb mt-3">Za co</label><input type="text" id="gcm" value="${esc(old?.comment||(cor?'Poprawa':''))}"><div class="mt-2">${PR.map(x=>`<button type="button" class="gh sm mr-1 mb-1" onclick="$('#gcm').value='${x}'">${x}</button>`).join('')}</div>
+   <div class="grid grid-cols-2 gap-3"><div><label class="lb">Waga</label>${dd('gw2',W,old?String(old.weight):String(base?.weight??GW))}</div><div><label class="lb">Data</label>${dp('gd',old?isoL(new Date(old.created_at)):td)}</div></div>
+   <label class="lb mt-3">Za co</label><input type="text" id="gcm" value="${esc(old?.comment||(cor?'Poprawa':''))}"><div class="mt-2">${PR.map(x=>`<button type="button" class="gh sm mr-1 mb-1" onclick="prSet('${x}','gcm','gw2')">${x} <span class="mu">· ${PRW()[x]??1}</span></button>`).join('')}<button type="button" class="gh sm mb-1" onclick="prEdit()">Domyślne wagi</button></div>
    
    <div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="saveGrade('${stu}','${gid||''}','${cor||''}')">Zapisz</button></div></div>`);
   gmShow(mode)}
@@ -1927,7 +1961,7 @@ function saveGrade(stu,gid,cor){
   else if(mo==='plus')val='+';else if(mo==='minus')val='-';else if(mo==='NB'||mo==='BP')val=mo;
   else if(mo==='pts'){const a=v('gpa').trim().replace(',','.'),b=v('gpb').trim().replace(',','.');if(a===''||b===''||!(+a>=0)||!(+b>0))return warn('Podaj punkty i maksimum.');val=(+a)+'/'+(+b)}
   else{const a=v('gpc').trim().replace(',','.').replace('%','');if(a===''||!(+a>=0)||+a>1000)return warn('Podaj procent.');val=(+a)+'%'}
-  const td=isoL(new Date()),row={value:val,weight:+FV.gw2||1,comment:v('gcm').trim()||null};
+  const td=isoL(new Date()),row={value:val,weight:wnum(FV.gw2),comment:v('gcm').trim()||null};
   if(FV.gd&&(gid||FV.gd!==td))row.created_at=FV.gd+'T12:00:00';GW=FV.gw2||GW;
   if(cor){const nid=crypto.randomUUID();
     return act((async()=>{const r=await sb.from('grades').insert({...row,id:nid,student_id:stu,teaching_id:curT,author_id:me.id,replaces:cor});if(r.error)return r;return sb.from('grades').update({replaced_by:nid}).eq('id',cor)})(),()=>{closeModal();rr()},'Dodano poprawę '+val)}
@@ -1939,7 +1973,7 @@ function gDet(id){const g=GR[id];if(!g)return;const t=T.find(x=>x.id===g.teachin
 function saveGrades(){const rows=[],d=FV.bd,td=isoL(new Date());
   for(const i of $$('.ni')){const x=i.value.trim().replace(',','.').toUpperCase();if(!x)continue;
     if(!/^([1-6][+-]?|[+-]|NB|BP|\d+(\.\d+)?\/\d+(\.\d+)?|\d+(\.\d+)?%)$/.test(x))return warn(`Niepoprawna wartość „${x}” (dozwolone: 1-6 z +/-, samo + lub -, NB, BP, np. 18/20, 85%).`);
-    rows.push({student_id:i.dataset.s,teaching_id:curT,value:x,weight:+FV.bw||1,comment:v('bc').trim()||null,author_id:me.id,...(d&&d!==td?{created_at:d+'T12:00:00'}:{})})}
+    rows.push({student_id:i.dataset.s,teaching_id:curT,value:x,weight:wnum(FV.bw),comment:v('bc').trim()||null,author_id:me.id,...(d&&d!==td?{created_at:d+'T12:00:00'}:{})})}
   if(!rows.length)return warn('Wpisz przynajmniej jedną ocenę.');act(sb.from('grades').insert(rows),rr,'Zapisano ocen: '+rows.length)}
 
 const TC=[['1','proposed','Propon. I półrocze'],['1','final','Ocena I półrocze'],['2','proposed','Propon. II półrocze'],['2','final','Ocena II półrocze'],['y','proposed','Propon. roczna'],['y','final','Ocena roczna']];
@@ -2148,7 +2182,7 @@ const _place=place;place=(b,w)=>{_place(b,w);if(isM())$('#popbg').classList.add(
 const _closePop=closePop;closePop=()=>{_closePop();$('#popbg')?.classList.remove('show')};
 document.addEventListener('click',e=>{if(e.target.closest('.arw .ae,.gadd,.dt,.seg button'))try{navigator.vibrate&&navigator.vibrate(8)}catch{}});
 
-const hideSplash=()=>{const s=$('#splash');if(!s||s.dataset.h)return;s.dataset.h=1;setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,4200-performance.now()))};
+const hideSplash=()=>{const s=$('#splash');if(!s||s.dataset.h)return;s.dataset.h=1;setTimeout(()=>{s.classList.add('ok');setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),700)},1500)},Math.max(0,1800-performance.now()))};
 setTimeout(hideSplash,10000);
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 function nowMark(n,ns){if(!(MOBILE&&STANDALONE))return null;const b=BELLS[n-1];if(!b||!b[0])return null;const t=nowMin(),s=tmin2(b[0]),e=tmin2(b[1]),i=ns.indexOf(n),st=t<s?'fut':t>e?'past':'cur';let pos=null;
@@ -2158,7 +2192,7 @@ function nowMark(n,ns){if(!(MOBILE&&STANDALONE))return null;const b=BELLS[n-1];i
   return{st,pos}}
 const nowLine=p=>{const d=new Date(),top=p>=100?'calc(100% + 3px)':p<=0?'-3px':p+'%';return `<i class="nl" style="top:${top}"><b>${pad(d.getHours())}:${pad(d.getMinutes())}</b></i>`};
 const evUp=async(pup,cid,stu)=>{try{const r=await sb.from('plan_events').select('*').gte('date_to',isoL(new Date())).lte('date',isoL(addD(new Date(),7))).order('date');if(r.error)return[];
-  return(r.data||[]).filter(x=>pup?(x.class_id===cid&&(!x.student_ids?.length||x.student_ids.includes(stu))):(dir()||C.some(c=>c.id===x.class_id&&c.homeroom_teacher_id===me.id)||T.some(y=>y.teacher_id===me.id&&y.class_id===x.class_id))).slice(0,6)}catch{return[]}};
+  return(r.data||[]).filter(x=>pup?(x.class_id===cid&&(!x.student_ids?.length||x.student_ids.includes(stu))):(dir()||x.created_by===me.id)).slice(0,6)}catch{return[]}};
 const evDay=ds=>{const t=isoL(new Date());return ds<=t?'dziś':ds===isoL(addD(new Date(),1))?'jutro':new Date(ds+'T12:00').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'})};
 const evRows=(L,st)=>L.map(x=>`<div class="flex items-center gap-2 py-2 border-b last:border-0" style="border-color:var(--ln)"><span class="text-xs mu" style="min-width:68px">${evDay(x.date)}</span><div class="flex-1">${evTag(x)}</div><span class="text-xs mu">${st?'kl. '+esc(cn(x.class_id)):''}${evLn(x)!=null?(st?' · ':'')+'lekcja '+evLn(x):''}</span></div>`).join('');
 function evLive(){if(staff())return;sb.channel('pe').on('postgres_changes',{event:'INSERT',schema:'public',table:'plan_events'},p=>{const x=p.new,ids=me.role==='student'?[me.id]:KIDS;
@@ -2233,6 +2267,73 @@ moreSheet=function(){
  new MutationObserver(enh).observe(m,{childList:true});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('show')&&!m.querySelector('#my'))closeModal()});
 })();
+</script>
+<script>
+/* v57 */
+const PRW0={'Sprawdzian':5,'Kartkówka':3,'Odpowiedź ustna':3,'Praca domowa':1,'Zadanie':2,'Aktywność':1};
+const PRW=()=>{try{return {...PRW0,...JSON.parse(localStorage.getItem('prw')||'{}')}}catch{return {...PRW0}}};
+const PRN=()=>Object.keys(PRW());
+const WOPT=ex=>{const a=[0,1,2,3,4,5];if(ex!=null&&!a.includes(+ex))a.push(+ex);return a.map(n=>[String(n),String(n)])};
+const wnum=x=>{const n=+x;return x===''||x==null||isNaN(n)?1:Math.max(0,n)};
+function prSet(name,cid,wid){const c=$('#'+cid);if(c)c.value=name;const w=PRW()[name];if(w!=null&&DD[wid]){FV[wid]=String(w);const e=$('#dd_'+wid);if(e)e.innerHTML=ddb(wid);if(wid==='bw')GW=String(w)}dirty=true}
+function prEdit(){const w=PRW();
+ modal(`<div class="box"><h3 class="mh">Domyślne wagi ocen</h3><p class="text-sm mu mb-3">Waga od 0 do 5. Po kliknięciu rodzaju oceny waga ustawi się sama (nadal można ją zmienić przy ocenie).</p>
+ ${Object.keys(w).map((k,i)=>`<div class="flex items-center justify-between gap-3 mb-2"><b>${esc(k)}</b><div style="width:90px">${dd('pw'+i,WOPT(),String(w[k]))}</div></div>`).join('')}
+ <div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="prReset()">Przywróć</button><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="prSave()">Zapisz</button></div></div>`)}
+function prSave(){const o={};Object.keys(PRW()).forEach((k,i)=>o[k]=+FV['pw'+i]);try{localStorage.setItem('prw',JSON.stringify(o))}catch{}closeModal();toast('Zapisano domyślne wagi');rr()}
+function prReset(){try{localStorage.removeItem('prw')}catch{}closeModal();rr()}
+
+/* powiadomienia - automatyczna prośba */
+async function notifAuto(){try{
+ if(!PUSH_OK||typeof VAPID_PUBLIC==='undefined'||VAPID_PUBLIC.startsWith('WKLEJ'))return;
+ if(IOS&&!STANDALONE)return;
+ const st=Notification.permission;if(st==='denied')return;
+ if(st==='granted'){const r=await navigator.serviceWorker.ready;if(!(await r.pushManager.getSubscription()))await pushOn(true);return}
+ if(sessionStorage.getItem('npAsk'))return;sessionStorage.setItem('npAsk','1');
+ const needGesture=IOS||/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+ if(!needGesture)return await pushOn(true);
+ modal(`<div class="box"><h3 class="mh">Włączyć powiadomienia?</h3><p class="text-sm mb-3">Dostaniesz informację o nowych ocenach, wiadomościach, ogłoszeniach i zmianach w planie.</p><div class="flex gap-2 justify-end"><button class="gh" onclick="closeModal()">Nie teraz</button><button class="btn" onclick="closeModal();pushOn(true)">Włącz powiadomienia</button></div></div>`)
+}catch(e){}}
+
+/* offline: gdy nie załadowały się style/skrypty z CDN */
+addEventListener('load',()=>{if(!navigator.onLine&&(typeof tailwind==='undefined'||typeof supabase==='undefined')&&window.offShow)offShow()});
+
+/* frekwencja klasy dla wychowawcy */
+let atMode='mine',atHC='',CA={},CT={},CTc={};
+V.at0=V.at;
+V.at=async()=>{
+ if(!staff()||!(isHome()||dir()))return V.at0();
+ const tg=`<div class="pn pb">${seg('atm',[['mine','Sprawdzanie obecności'],['cls','Frekwencja klasy']],atMode,k=>{if(attDirty&&!confirm('Masz niezapisane zmiany frekwencji. Odrzucić je?')){rr();return}attDirty=false;atMode=k;rr()})}</div>`;
+ return tg+(atMode==='cls'?await clsAtt():await V.at0())};
+async function clsAtt(){
+ const cs=dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id);
+ if(!cs.length)return pn('Frekwencja klasy','<p class="em">Nie jesteś wychowawcą żadnej klasy.</p>');
+ if(!atHC||!cs.some(c=>c.id===atHC))atHC=cs[0].id;
+ const dt=new Date(curD+'T12:00'),wd=dt.getDay(),sts=classStudents(atHC),ids=sts.map(p=>p.id);
+ const [A,B]=await Promise.all([ids.length?sb.from('attendance').select('*').in('student_id',ids).eq('date',curD):{data:[]},wd>=1&&wd<=5?sb.from('timetable').select('*').eq('class_id',atHC).eq('weekday',wd):{data:[]}]);
+ if(A.error)throw A.error;if(B.error)throw B.error;
+ CA={};CT={};CTc={};
+ B.data.forEach(e=>{if(CT[e.lesson_no]==null)CT[e.lesson_no]=e.teaching_id});
+ A.data.forEach(a=>{const k=a.student_id+'|'+a.lesson_no;CA[k]=a.status;CTc[k]=a.teaching_id;if(CT[a.lesson_no]==null)CT[a.lesson_no]=a.teaching_id});
+ const ls=[...new Set([...B.data.map(e=>e.lesson_no),...A.data.map(a=>a.lesson_no)])].sort((a,b)=>a-b);
+ const bar=`<div class="flex flex-wrap items-center gap-2 mb-3">${cs.length>1?`<div style="width:170px">${dd('atc_c',cs.map(c=>[c.id,'Klasa '+c.name]),atHC,{on:x=>{atHC=x;rr()}})}</div>`:`<b>Klasa ${esc(cn(atHC))}</b>`}<button class="gh" onclick="clsDay(-1)">${ic('back')}</button><div style="width:200px">${dp('atc_d',curD,{on:x=>{curD=x;rr()}})}</div><button class="gh" onclick="clsDay(1)"><span style="display:inline-block;transform:scaleX(-1)">${ic('back')}</span></button><button class="gh" onclick="clsDay(0)">Dziś</button><span class="text-sm mu">${dt.toLocaleDateString('pl-PL',{weekday:'long'})}</span></div>`;
+ if(!sts.length)return pn('Frekwencja klasy',bar+'<p class="em">W tej klasie nie ma uczniów.</p>','','at');
+ if(!ls.length)return pn('Frekwencja klasy',bar+'<p class="em">Brak lekcji w planie tej klasy na ten dzień.</p>','','at');
+ const head=`<tr><th>Nr</th><th>Uczeń</th>${ls.map(n=>`<th class="hc" title="Zaznacz obecnych w pustych polach" onclick="clsAll(${n})">${n}<small>✓ wszyscy</small></th>`).join('')}<th>Nieob.</th></tr>`;
+ const body=sts.map((p,i)=>`<tr><td class="mu">${i+1}</td><td style="white-space:nowrap"><b>${esc(ln(p.id))}</b></td>${ls.map(n=>{const s=CA[p.id+'|'+n];return `<td><button type="button" class="ac ${s||'none'}" id="cc_${p.id}_${n}" style="border:0;cursor:pointer" onclick="clsCell('${p.id}',${n})">${s?SYM[s]:'·'}</button></td>`}).join('')}<td id="cs_${p.id}"><b>${clsSum(p.id,ls)}</b></td></tr>`).join('');
+ return pn('Frekwencja klasy '+esc(cn(atHC)),bar+`<p class="text-xs mu mb-2">Dotknij pola, aby zmienić status (● obecny, - nieobecny, s spóźniony, u usprawiedliwiony). Zapisuje się od razu.</p><div class="overflow-x-auto att"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`,'','at')}
+const clsSum=(id,ls)=>ls.filter(n=>{const s=CA[id+'|'+n];return s==='absent'||s==='excused'}).length;
+const clsLs=()=>[...new Set([...Object.keys(CT).map(Number),...Object.keys(CA).map(k=>+k.split('|')[1])])].sort((a,b)=>a-b);
+const clsDay=n=>{curD=n?isoL(addD(new Date(curD+'T12:00'),n)):isoL(new Date());rr()};
+function clsPaint(id,n){const s=CA[id+'|'+n],e=$('#cc_'+id+'_'+n);if(e){e.className='ac '+(s||'none');e.textContent=s?SYM[s]:'·'}const c=$('#cs_'+id);if(c)c.innerHTML='<b>'+clsSum(id,clsLs())+'</b>'}
+async function clsSave(rows){const r=await sb.from('attendance').upsert(rows,{onConflict:'student_id,teaching_id,date,lesson_no'});if(r.error){warn(r.error.message);return false}return true}
+async function clsCell(id,n){const k=id+'|'+n,tid=CTc[k]||CT[n];if(!tid)return warn('Brak tej lekcji w planie - nie można wpisać frekwencji.');
+ const cur=CA[k],nx=cur?STC[(STC.indexOf(cur)+1)%4]:'present';
+ if(!await clsSave([{student_id:id,teaching_id:tid,date:curD,lesson_no:n,status:nx,updated_by:me.id}]))return;
+ CA[k]=nx;CTc[k]=tid;clsPaint(id,n)}
+async function clsAll(n){const tid0=CT[n];const rows=classStudents(atHC).filter(p=>!CA[p.id+'|'+n]&&(CTc[p.id+'|'+n]||tid0)).map(p=>({student_id:p.id,teaching_id:CTc[p.id+'|'+n]||tid0,date:curD,lesson_no:n,status:'present',updated_by:me.id}));
+ if(!rows.length)return toast('Wszystkie pola tej lekcji są już wypełnione','info');
+ if(!await clsSave(rows))return;rows.forEach(r=>{CA[r.student_id+'|'+n]='present';CTc[r.student_id+'|'+n]=r.teaching_id;clsPaint(r.student_id,n)});toast('Zaznaczono obecność: '+rows.length)}
 </script>
 </body>
 </html>
