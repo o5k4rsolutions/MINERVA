@@ -913,7 +913,7 @@ const fatal=(t,m)=>{hideSplash();$('#main').innerHTML=`<div class="pn"><div clas
 /* logowanie w aplikacji */
 const LGD='@minerva.local',lgE=m=>{const e=$('#lger');e.textContent=m||'';e.classList.toggle('show',!!m)},lgB=(i,on)=>{const b=$(i);b.disabled=on;b.classList.toggle('busy',on)};
 function lgChange(){$('#lgf1').classList.add('lg-h');$('#lgf2').classList.remove('lg-h');$('#lgh').textContent='Ustaw własne hasło';$('#lgsub').textContent='To Twoje pierwsze logowanie';lgE('')}
-function showLogin(mode){try{hideSplash()}catch{}$('#lgv').classList.add('on');if(mode==='change')lgChange()}
+function showLogin(mode){if(!STANDALONE){location.replace('https://dziennik-minerva.pages.dev/login/');return}try{hideSplash()}catch{}$('#lgv').classList.add('on');if(mode==='change')lgChange()}
 const hideLogin=()=>{$('#lgv').classList.remove('on')};
 (function(){const EY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6C3.7 8.3 2 12 2 12s3.6 7 10 7a9.7 9.7 0 004.4-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
  $$('#lgv .lg-eye').forEach(b=>{b.innerHTML=EY;b.onclick=()=>{const i=$('#'+b.dataset.t),h=i.type==='password';i.type=h?'text':'password';b.innerHTML=h?EZ:EY}});
