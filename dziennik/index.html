@@ -1097,12 +1097,12 @@ const delSel=async()=>{const ids=MIDS.filter(i=>FV['ms_'+i]);if(!ids.length)retu
   if(!await ask(`Usunąć zaznaczone wiadomości (${ids.length})?`,'Usuń'))return;
   const r=await sb.from('message_recipients').delete().eq('recipient_id',me.id).in('message_id',ids).select();
   if(r.error)return warn('Błąd usuwania: '+r.error.message);
-  if(!r.data.length)return warn('Nic nie usunięto - baza nie pozwala na usuwanie (uruchom delete_messages.sql w Supabase).');
+  if(!r.data.length)return warn('Nie udało się usunąć wiadomości.');
   await calcDots();nav();toast('Usunięto wiadomości: '+r.data.length);rr()};
 const delOne=async id=>{if(!await ask('Usunąć tę wiadomość ze skrzynki?','Usuń'))return;
   const r=await sb.from('message_recipients').delete().eq('recipient_id',me.id).eq('message_id',id).select();
   if(r.error)return warn('Błąd usuwania: '+r.error.message);
-  if(!r.data.length)return warn('Nic nie usunięto - uruchom delete_messages.sql w Supabase.');
+  if(!r.data.length)return warn('Nie udało się usunąć wiadomości.');
   detail=null;mtab='in';await calcDots();nav();toast('Wiadomość usunięta');rr()};
 function compose(){
   const p0=pre;pre={};
@@ -1281,7 +1281,7 @@ V.at=async()=>{
   const tpS=TP[curT+'|'+curL]||'';TPID=TPI[curT+'|'+curL]||null;let tpV=tpS,tpAuto=false;
   if(TBX&&!tpS&&TBX.next){tpV=TBX.next.title;TPID=TBX.next.id;tpAuto=true}
   const tbn=TBX?(()=>{const n=TBX.D.topics.length,u=TBX.used.size,pc=n?Math.min(100,Math.round(u/n*100)):0;return `<div class="tbx"><div class="tbx-h"><b>${esc(TBX.book.name)}</b>${TBX.book.publisher?`<span>${esc(TBX.book.publisher)}</span>`:''}</div><div class="tbx-p"><i style="width:${pc}%"></i></div><small>Zrealizowano ${u} z ${n} tematów${TBX.last?' · ostatni: '+esc(TBX.last.title):''}</small><div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn sm" onclick="tbPick()">${ic('book')} Wybierz z podręcznika</button><button type="button" class="gh sm" onclick="tbOwn()">${ic('edit')} Własny temat</button>${TBX.done?'<span class="bd g">Podręcznik zrealizowany</span>':''}</div></div>`})():'';
-  const tpn=pn('Temat lekcji',`<input type="text" id="ltp" placeholder="Wpisz własny temat lub wybierz z podręcznika…" value="${esc(tpV)}" oninput="attMark();tbTyped()"><div id="tpsrc" class="mt-2"></div>${tbn}${TPERR?'<p class="text-xs mt-2" style="color:#b91c1c">Brak tabeli lesson_topics w bazie - temat nie zapisze się, dopóki jej nie utworzysz.</p>':''}`,'','book');setTimeout(tbTag,0);
+  const tpn=pn('Temat lekcji',`<input type="text" id="ltp" placeholder="Wpisz własny temat lub wybierz z podręcznika…" value="${esc(tpV)}" oninput="attMark();tbTyped()"><div id="tpsrc" class="mt-2"></div>${tbn}`,'','book');setTimeout(tbTag,0);
   const ca=(()=>{let o=0,tt=0;sts.forEach(p=>{const s=stat(p);o+=s.ok;tt+=s.tot});return tt?Math.round(o/tt*100):null})();
   NEXTL=plA.find(e=>e.lesson_no>curL)||null;
   const ctl=`<div class="mt-4 flex flex-wrap items-center gap-2"><span class="lb" style="margin:0">Klikanie w żółtą kolumnę:</span>${seg('brush',[['cycle','Kolejno'],['present','● obecny'],['absent','- nieobecny'],['late','s spóźniony'],['excused','u usprawiedliwiony']],FV.brush||'cycle',()=>{})}</div><div class="flex flex-wrap items-center gap-2 mt-3"><button class="btn" onclick="saveAtt()">Zapisz</button>${NEXTL?'<button class="btn am" onclick="saveAtt(1)">Zapisz i następna lekcja</button>':''}<button class="gh" onclick="attAll()">Wszyscy obecni</button><button class="gh" onclick="copyPrev()">Kopiuj z poprzedniej</button><span id="attd" class="tag y" style="display:none">niezapisane zmiany</span></div>${hv?'':''}`;
@@ -1556,7 +1556,7 @@ async function tbView(id){const b=TB.find(x=>String(x.id)===String(id));if(!b)re
 AD.tb=async back=>{
   const cnt={};
   try{const tp=await pageAll(()=>sb.from('textbook_topics').select('id,textbook_id,unit_id').order('id'));tp.forEach(x=>{const c=cnt[x.textbook_id]=cnt[x.textbook_id]||{t:0,u:new Set()};c.t++;c.u.add(x.unit_id)})}
-  catch(e){return pn('Podręczniki',`<p class="em">Tabele podręczników nie istnieją w bazie. Uruchom w Supabase (SQL Editor) plik <b>supabase-podreczniki.sql</b>, a potem odśwież tę stronę.</p><p class="text-xs mu text-center">${esc(e.message||e)}</p>`,back,'book')}
+  catch(e){return pn('Podręczniki',`<p class="em">Podręczniki są chwilowo niedostępne.</p><p class="text-xs mu text-center">${esc(e.message||e)}</p>`,back,'book')}
   const cs=[...C].sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true})),bt=id=>TB.find(b=>String(b.id)===String(id));
   const imp=pn('Import podręczników z pliku',`<p class="text-sm mu mb-3">Wgraj plik CSV z Excela (kolumny: <b>Podręcznik; Wydawnictwo; Dział; Temat; Przedmiot</b> – ostatnia opcjonalna) albo wklej tabelę. Puste komórki w dół są dziedziczone, więc nazwę podręcznika i dział wystarczy wpisać raz. Jeden plik może zawierać wiele podręczników.</p>
    <div class="flex flex-wrap gap-2 mb-3"><input type="file" id="tbf" accept=".csv,.txt,.tsv" class="inp" style="max-width:340px" onchange="tbFile(this)"><button class="gh" onclick="tbTpl()">${ic('up')} Pobierz wzór CSV</button></div>
@@ -1841,7 +1841,7 @@ let plgF='all',PLGR=[];
 const PLG_K={substitution:'Zastępstwo',cancelled:'Odwołana lekcja',moved_out:'Przeniesienie lekcji',moved_in:'Przeniesienie lekcji'},DN5=['','poniedziałek','wtorek','środa','czwartek','piątek'];
 AD.log=async back=>{
   const r=await sb.from('plan_log').select('*').order('at',{ascending:false}).limit(600);
-  if(r.error)return pn('Archiwum zmian w planie','<p class="em">Brak tabeli plan_log. Uruchom plik admin-extras.sql w Supabase.</p>',back,'cal');
+  if(r.error)return pn('Archiwum zmian w planie','<p class="em">Archiwum zmian jest chwilowo niedostępne.</p>',back,'cal');
   const G={};(r.data||[]).forEach(x=>{if(x.grp)(G[x.grp]=G[x.grp]||[]).push(x)});const seen=new Set();
   let rows=(r.data||[]).filter(x=>{if(!x.grp)return true;if(seen.has(x.grp))return false;seen.add(x.grp);return true});
   rows=rows.filter(x=>plgF==='all'||(plgF==='base'&&x.src==='timetable')||(plgF==='chg'&&x.src==='timetable_changes')||(plgF==='ev'&&x.src==='plan_events'));
@@ -2046,7 +2046,7 @@ let lgR='staff',LGP=null;
 function devName(){const u=navigator.userAgent||'',b=/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Przeglądarka',
   o=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Mac OS X|Macintosh/.test(u)?'macOS':/Linux/.test(u)?'Linux':'nieznany system',
   t=/Mobi|Android|iPhone/.test(u)?'telefon':/iPad|Tablet/.test(u)?'tablet':'komputer';return b+' · '+o+' · '+t}
-function lgUnlock(){modal(`<div class="box"><h3 class="mh">${ic('key')} Szczegóły logowań</h3><p class="text-sm mu mb-3">Aby zobaczyć urządzenie i adres IP, podaj specjalne hasło ustawione dla szkoły w bazie danych.</p><label class="lb">Hasło</label><input type="password" id="lgpw" autocomplete="off"><div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="lgUnlockGo()">Odblokuj</button></div></div>`)}
+function lgUnlock(){modal(`<div class="box"><h3 class="mh">${ic('key')} Szczegóły logowań</h3><p class="text-sm mu mb-3">Aby zobaczyć urządzenie i adres IP, podaj specjalne hasło.</p><label class="lb">Hasło</label><input type="password" id="lgpw" autocomplete="off"><div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="lgUnlockGo()">Odblokuj</button></div></div>`)}
 async function lgUnlockGo(){const pw=v('lgpw');if(!pw)return warn('Podaj hasło.');
   const r=await sb.rpc('get_login_details',{p_password:pw});if(r.error)return warn(/denied|haslo|password|invalid/i.test(r.error.message||'')?'Nieprawidłowe hasło.':r.error.message);
   LGP=pw;const m={};(r.data||[]).forEach(x=>(m[x.user_id]??=[]).push(x));window.LGX=m;closeModal();toast('Odblokowano szczegóły');rr()}
