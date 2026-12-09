@@ -720,6 +720,17 @@ tbody tr:hover td{background:#F7FAFC}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2.5px solid var(--am);outline-offset:2px}
 #main.ain>*,#main.ain .tile,#main.ain tbody tr{animation-delay:0s!important}
 </style>
+<style id="v59">
+.prl{display:flex;flex-direction:column}
+.pri{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem .2rem;border-top:1px solid var(--ln)}.pri:first-child{border-top:0}
+.pri b{display:block;font-weight:700}.pri span{display:block;color:var(--mu);font-size:.85rem;margin-top:2px}
+.pri:hover{background:#F5F8FB}
+.prd{max-width:820px;margin:0 auto;padding:24px;color:#14202E}.prd h1{font-size:1.5rem;font-weight:800;margin:6px 0}
+.prt-t{width:100%;border-collapse:collapse;margin-top:14px;font-size:.85rem}.prt-t th,.prt-t td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}.prt-t th{background:#eef2f5}
+.prp{page-break-after:always;padding-top:12px}.prp:last-child{page-break-after:auto}
+.nv{min-height:44px}.nv.on{font-weight:700}.ng{letter-spacing:.08em}
+.pn{border:1px solid var(--ln)}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -977,7 +988,7 @@ function nav(){document.body.classList.toggle('ish',tab==='home');
   const tot=Object.values(dots).reduce((a,b)=>a+(b||0),0);document.title=(tot?`(${tot}) `:'')+'Dziennik - Minerva';try{if(navigator.setAppBadge){tot?navigator.setAppBadge(tot):navigator.clearAppBadge()}navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'badge',n:tot})}catch{}
   const t=[['home','Start',''],['gr','Oceny','Dziennik'],['at','Frekwencja','Dziennik'],['pl','Plan lekcji','Dziennik'],['nt','Uwagi i pochwały','Dziennik']];
   if(me.role==='parent'||(staff()&&(dir()||isHome())))t.push(['js','Usprawiedliwienia','Dziennik']);
-  if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);
+  if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['pr','Wydruki','Dziennik']);
   t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);t.push(['ps','Powiadomienia','Konto']);
   const item=([k,l])=>`<button class="nv ${k===tab?'on':''}" onclick="go('${k}')">${ic(k)}<span>${l}</span>${dots[k]?`<em>${dots[k]>99?'99+':dots[k]}</em>`:''}</button>`;
   let pg='';const hd=t.map(x=>{const lb=x[2]!==pg&&x[2]?`<div class="ng">${x[2]}</div>`:'';pg=x[2];return lb+item(x)}).join('');
@@ -1400,6 +1411,30 @@ V.cl=async()=>{
    +pn('Uczniowie',sts.length?tbl(['Uczeń','Średnia','Nieobecności','Spóźnienia','Nieusprawiedliwione','Uwagi'],sts.map(p=>{const gg=g.data.filter(x=>x.student_id===p.id),ab=a.data.filter(x=>x.student_id===p.id),nn=n.data.filter(x=>x.student_id===p.id&&x.kind==='remark');const by={};gg.forEach(x=>(by[x.teaching_id]??=[]).push(x));const av=Object.values(by).map(wavg).filter(x=>x!=null);
     return `<tr class="hv" onclick="stuDet('${p.id}')"><td><b>${esc(ln(p.id))}</b></td><td>${fa(av.length?av.reduce((x,y)=>x+y,0)/av.length:null)}</td><td>${ab.filter(x=>x.status!=='late').length}</td><td>${ab.filter(x=>x.status==='late').length}</td><td>${ab.filter(x=>x.status==='absent').length}</td><td>${nn.length}</td></tr>`})):'<p class="em">Brak uczniów w klasie.</p>');
 };
+ICO.pr=ICO.print;
+const PRL=[['evac','Wydruk ewakuacyjny – lista obecności','Lista klasy z pustą kolumną do odhaczenia obecności.'],['list','Lista uczniów','Numer, nazwisko i imię ucznia.'],['cls','Podsumowanie klasyfikacji','Średnie ważone z każdego przedmiotu, uczeń po uczniu.'],['att','Zestawienie frekwencji','Nieobecności, spóźnienia i usprawiedliwienia.'],['nts','Uwagi i pochwały','Liczba wpisów przy każdym uczniu.'],['wyw','Druki na wywiadówkę','Osobna kartka dla każdego ucznia: oceny i frekwencja.']];
+V.pr=async()=>{
+  const cs=dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id);if(!cs.length)return pn('Wydruki','<p class="em">Nie jesteś wychowawcą żadnej klasy.</p>');
+  if(!cs.find(c=>c.id===curC))curC=cs[0].id;
+  return pn('Wydruki',`<div style="max-width:280px">${dd('pr',cs.map(c=>[c.id,'Klasa '+c.name]),curC,{on:x=>{curC=x;rr()}})}</div><p class="text-xs mu mt-2">Wybierz klasę, a potem rodzaj wydruku. Otworzy się podgląd gotowy do wydrukowania.</p>`,'','pr')
+  +pn('Rodzaj wydruku',`<div class="prl">${PRL.map(([k,t,d])=>`<div class="pri"><div><b>${t}</b><span>${d}</span></div><button class="btn sm" onclick="prRun('${k}')">Wybierz</button></div>`).join('')}</div>`)};
+async function prRun(k){
+  const c=C.find(x=>x.id===curC),sts=classStudents(curC),ids=sts.map(x=>x.id);if(!sts.length)return warn('Brak uczniów w tej klasie.');
+  const need=!['list','evac'].includes(k);
+  const [g,a,n]=need?await Promise.all([sb.from('grades').select('*').in('student_id',ids),sb.from('attendance').select('student_id,status').in('student_id',ids).neq('status','present'),sb.from('notes').select('student_id,kind').in('student_id',ids)]):[{data:[]},{data:[]},{data:[]}];
+  const subj=x=>sn(T.find(t=>t.id===x.teaching_id)?.subject_id),gs=(id)=>{const by={};g.data.filter(x=>x.student_id===id).forEach(x=>(by[subj(x)]??=[]).push(x));return by};
+  const sl=[...new Set(g.data.map(subj))].sort((x,y)=>x.localeCompare(y,'pl')),at=id=>{const q=a.data.filter(x=>x.student_id===id);return{ab:q.filter(x=>x.status==='absent').length,lt:q.filter(x=>x.status==='late').length,ex:q.filter(x=>x.status==='excused').length}};
+  const num=(i)=>`<td class="mu">${i+1}</td>`,tb=(h,r)=>`<table class="prt-t"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table>`;
+  let ti,body;
+  if(k==='evac'){ti='Wydruk ewakuacyjny – lista obecności';body=tb(['Nr','Nazwisko i imię','Obecny/a'],sts.map((p,i)=>`<tr>${num(i)}<td><b>${esc(ln(p.id))}</b></td><td style="width:90px"></td></tr>`))}
+  else if(k==='list'){ti='Lista uczniów';body=tb(['Nr','Nazwisko i imię'],sts.map((p,i)=>`<tr>${num(i)}<td><b>${esc(ln(p.id))}</b></td></tr>`))}
+  else if(k==='cls'){ti='Podsumowanie klasyfikacji';body=sl.length?tb(['Nr','Uczeń',...sl.map(esc)],sts.map((p,i)=>{const by=gs(p.id);return`<tr>${num(i)}<td><b>${esc(ln(p.id))}</b></td>${sl.map(s=>`<td>${by[s]?fa(wavg(by[s])):'–'}</td>`).join('')}</tr>`})):'<p>Brak ocen.</p>'}
+  else if(k==='att'){ti='Zestawienie frekwencji';body=tb(['Nr','Uczeń','Nieusprawiedliwione','Usprawiedliwione','Spóźnienia'],sts.map((p,i)=>{const z=at(p.id);return`<tr>${num(i)}<td><b>${esc(ln(p.id))}</b></td><td>${z.ab}</td><td>${z.ex}</td><td>${z.lt}</td></tr>`}))}
+  else if(k==='nts'){ti='Uwagi i pochwały';body=tb(['Nr','Uczeń','Uwagi','Pochwały'],sts.map((p,i)=>{const q=n.data.filter(x=>x.student_id===p.id);return`<tr>${num(i)}<td><b>${esc(ln(p.id))}</b></td><td>${q.filter(x=>x.kind==='remark').length}</td><td>${q.filter(x=>x.kind==='praise').length}</td></tr>`}))}
+  else{ti='Informacja dla rodzica';body=sts.map(p=>{const by=gs(p.id),z=at(p.id);return`<div class="prp"><h2>${esc(nm(p.id))}</h2>${Object.keys(by).length?tb(['Przedmiot','Oceny','Średnia'],Object.keys(by).sort((x,y)=>x.localeCompare(y,'pl')).map(s=>`<tr><td>${esc(s)}</td><td>${by[s].map(x=>esc(String(x.value))).join(' ')}</td><td><b>${fa(wavg(by[s]))}</b></td></tr>`)):'<p>Brak ocen.</p>'}<p style="margin-top:12px">Nieusprawiedliwione: <b>${z.ab}</b> · usprawiedliwione: <b>${z.ex}</b> · spóźnienia: <b>${z.lt}</b></p><p style="margin-top:28px;font-size:12px">Podpis rodzica: ......................................</p></div>`}).join('')}
+  $('#prt').innerHTML=`<div class="np" style="text-align:center;padding:16px"><button class="btn" onclick="window.print()">${ic('print')} Drukuj</button> <button class="gh" onclick="$('#prt').classList.remove('show');document.body.classList.remove('pp')">Zamknij</button></div><div class="prd"><div style="color:var(--in);font-weight:800">${esc(school)} - Dziennik Minerva</div><h1>${ti}</h1><p class="mu">Klasa ${esc(c?.name)} · wychowawca: ${esc(nm(c?.homeroom_teacher_id))} · ${new Date().toLocaleDateString('pl-PL')}</p>${body}</div>`;
+  $('#prt').classList.add('show');document.body.classList.add('pp');
+}
 function stuDet(id){const {g,n,a}=CLD,by={};g.filter(x=>x.student_id===id).forEach(x=>{const s=sn(T.find(t=>t.id===x.teaching_id)?.subject_id);(by[s]??=[]).push(x)});
   const ab=a.filter(x=>x.student_id===id);
   modal(`<div class="box w"><h3 class="mh">${ic('user')} ${esc(nm(id))} <span class="tag">klasa ${esc(cn(ST[id]?.class_id))}</span></h3>
