@@ -1633,7 +1633,41 @@ AD.plan=async back=>{
   const cid=curC&&C.find(c=>c.id===curC)?curC:C[0]?.id;curC=cid;
   const [{data:tt},{data:ta}]=await Promise.all([cid?sb.from('timetable').select('*').eq('class_id',cid):{data:[]},sb.from('timetable').select('*')]);window.TT=tt;window.TTA=ta||[];
   return pn('Plan lekcji',`<div style="max-width:300px" class="mb-3"><label class="lb">Klasa</label>${dd('plc',C.map(c=>[c.id,'Klasa '+c.name]),cid,{on:x=>{curC=x;rr()}})}</div>
-   ${cid?tbl(['Lekcja',...DAYS.slice(1)],LNS().map(n=>`<tr><td><span class="av">${n}</span></td>${[1,2,3,4,5].map(d=>{const e=tt.find(x=>x.weekday===d&&x.lesson_no===n),t=e&&T.find(x=>x.id===e.teaching_id);return `<td class="cell" onclick="editCell(${d},${n})">${t?`<b>${esc(sn(t.subject_id))}</b><br><span class="text-xs mu">${esc(nm(t.teacher_id))}</span>`:`<span class="mu" style="opacity:.5">${ic('plus')}</span>`}</td>`}).join('')}</tr>`))+'':'<p class="em">Najpierw dodaj klasę.</p>'}`,back,'pl')};
+   ${cid?`<button class="gh mb-3" onclick="blockModal()">${ic('plus')} Blok lekcji (np. praktyki)</button>`:''}${cid?tbl(['Lekcja',...DAYS.slice(1)],LNS().map(n=>`<tr><td><span class="av">${n}</span></td>${[1,2,3,4,5].map(d=>{const e=tt.find(x=>x.weekday===d&&x.lesson_no===n),t=e&&T.find(x=>x.id===e.teaching_id);return `<td class="cell" onclick="editCell(${d},${n})">${t?`<b>${esc(sn(t.subject_id))}</b><br><span class="text-xs mu">${esc(nm(t.teacher_id))}</span>`:`<span class="mu" style="opacity:.5">${ic('plus')}</span>`}</td>`}).join('')}</tr>`))+'':'<p class="em">Najpierw dodaj klasę.</p>'}`,back,'pl')};
+function blockModal(){const hm=C.find(c=>c.id===curC)?.homeroom_teacher_id,L=LNS().filter(n=>n>0).map(n=>[n,'Lekcja '+n]);
+  modal(`<div class="box"><h3 class="mh">Blok lekcji · klasa ${esc(cn(curC))}</h3><p class="text-sm mu mb-3">Wpisuje jedną pozycję (np. Praktyki) w kilka kolejnych lekcji naraz.</p>
+   <label class="lb">Nazwa</label><input type="text" id="bln" value="Praktyki">
+   <div class="grid grid-cols-2 gap-3 mt-3"><div><label class="lb">Od lekcji</label>${dd('bl1',L,L[0]?.[0])}</div><div><label class="lb">Do lekcji</label>${dd('bl2',L,L[Math.min(L.length,6)-1]?.[0])}</div></div>
+   <label class="lb mt-3">Okres (opcjonalnie)</label><p class="text-xs mu mb-1">Puste = wpis na stałe w planie tygodniowym. Podaj daty, aby dodać Praktyki tylko na wybrany czas (od–do); w tym okresie lekcje zostaną odwołane, a po usunięciu wpisu wrócą.</p><div class="grid grid-cols-2 gap-3"><div><label class="lb">Od dnia</label>${dp('bld1','')}</div><div><label class="lb">Do dnia</label>${dp('bld2','')}</div></div>
+   <label class="lb mt-3">Dni</label>${dd('bld',DAYS.slice(1).map((d,i)=>[i+1,d]),[1,2,3,4,5],{multi:1})}
+   <label class="lb mt-3">Nauczyciel / opiekun</label>${dd('blt',Object.values(P).filter(p=>['teacher','director'].includes(p.role)).map(p=>[p.id,nm(p.id)]),hm||'')}
+   <div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="saveBlock()">Wstaw do planu</button></div></div>`)}
+async function saveBlock(){
+  const name=v('bln').trim(),a=+FV.bl1,b=+FV.bl2,days=(FV.bld||[]).map(Number).sort(),tid=FV.blt;
+  if(!name)return warn('Podaj nazwę.');if(!a||!b||b<a)return warn('Lekcja końcowa musi być po początkowej.');if(!days.length)return warn('Wybierz dni.');if(!tid)return warn('Wybierz nauczyciela.');
+  try{
+    const lessons=[];for(let n=a;n<=b;n++)lessons.push(n);
+    const d1=FV.bld1||'',d2=FV.bld2||'';
+    if(d1||d2){
+      if(!d1)return warn('Podaj datę początkową.');const dTo=d2||d1;if(dTo<d1)return warn('Data końcowa jest przed początkową.');
+      const r=await sb.rpc('create_trip',{p_class:curC,p_title:name,p_from:d1,p_to:dTo,p_l1:a,p_l2:b,p_note:'Zajęcia: '+name});if(r.error)throw r.error;
+      const evs=[];for(let d=new Date(d1+'T12:00');isoL(d)<=dTo;d=addD(d,1)){const wd=d.getDay();if(wd<1||wd>5||!days.includes(wd))continue;lessons.forEach(n=>evs.push({school_id:me.school_id,class_id:curC,kind:'other',title:name,date:isoL(d),date_to:isoL(d),lesson_no:n,created_by:me.id}))}
+      if(evs.length){const e=await sb.from('plan_events').insert(evs);if(e.error)console.warn(e.error.message)}
+      closeModal();await reload();return toast('Dodano: '+name+' ('+fdl(d1)+(dTo!==d1?' - '+fdl(dTo):'')+')')}
+    const cur=(await sb.from('timetable').select('*').eq('class_id',curC)).data||[],all=(await sb.from('timetable').select('*')).data||[];
+    const busy=[];days.forEach(d=>lessons.forEach(n=>{const x=all.find(r=>r.weekday===d&&r.lesson_no===n&&r.class_id!==curC&&T.find(y=>y.id===r.teaching_id)?.teacher_id===tid);if(x)busy.push(DAYS[d].toLowerCase()+' lekcja '+n+' (klasa '+cn(x.class_id)+')')}));
+    if(busy.length)return warn(nm(tid)+' jest zajęty/a: '+busy.slice(0,4).join('; ')+(busy.length>4?' i inne':'')+'.');
+    const over=cur.filter(r=>days.includes(r.weekday)&&lessons.includes(r.lesson_no));
+    if(over.length&&!await ask('W tych terminach są już lekcje ('+over.length+'). Zastąpić je?','Zastąp'))return;
+    let sub=SUB.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!sub){const r=await sb.from('subjects').insert({school_id:me.school_id,name}).select().single();if(r.error)throw r.error;sub=r.data}
+    let t=T.find(x=>x.class_id===curC&&x.subject_id===sub.id&&x.teacher_id===tid);
+    if(!t){const r=await sb.from('teaching').insert({class_id:curC,subject_id:sub.id,teacher_id:tid}).select().single();if(r.error)throw r.error;t=r.data}
+    if(over.length){const r=await sb.from('timetable').delete().in('id',over.map(x=>x.id));if(r.error)throw r.error}
+    const rows=[];days.forEach(d=>lessons.forEach(n=>rows.push({class_id:curC,teaching_id:t.id,weekday:d,lesson_no:n})));
+    const r=await sb.from('timetable').insert(rows);if(r.error)throw r.error;
+    closeModal();await reload();toast('Wstawiono: '+name+' ('+rows.length+' lekcji)')
+  }catch(e){warn(e.message||String(e))}}
 const busyOf=(t,d,n)=>{const x=(window.TTA||[]).find(r=>r.weekday===d&&r.lesson_no===n&&r.class_id!==curC&&T.find(y=>y.id===r.teaching_id)?.teacher_id===t.teacher_id);return x?'⚠ zajęty: klasa '+cn(x.class_id):''};
 function editCell(d,n){const e=TT.find(x=>x.weekday===d&&x.lesson_no===n),ts=T.filter(t=>t.class_id===curC);
   modal(`<div class="box"><h3 class="mh">${DAYS[d]}, lekcja ${n} · klasa ${esc(cn(curC))}</h3>${ts.length?dd('cell',ts.map(t=>[t.id,sn(t.subject_id),busyOf(t,d,n)||nm(t.teacher_id)]),e?.teaching_id||'',{ph:'Wybierz przedmiot…',on:x=>{const t=T.find(y=>y.id===x);if(t&&busyOf(t,d,n)){warn(nm(t.teacher_id)+' ma już o tej godzinie lekcję ('+busyOf(t,d,n).replace('⚠ zajęty: ','')+').');FV.cell=e?.teaching_id||'';$('#dd_cell').innerHTML=ddb('cell')}}}):'<p class="mu">Ta klasa nie ma jeszcze przydziałów (przedmiot + nauczyciel). Dodaj je w „Klasy i wychowawcy”.</p>'}
@@ -1694,9 +1728,12 @@ async function mkPdf(o){
   const F=await prnFonts(),{jsPDF}=window.jspdf,doc=new jsPDF({orientation:o.land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
   Object.keys(F).forEach(k=>{doc.addFileToVFS(k+'.ttf',F[k]);doc.addFont(k+'.ttf',k,'normal')});
   const W=o.land?297:210,H=o.land?210:297,mg=14,bot=H-14,navy=[30,42,120];let y=mg;
-  const head=()=>{y=mg;doc.setTextColor(...navy);doc.setFont('Hb','normal');doc.setFontSize(9);doc.text((school||'')+' - Dziennik Minerva',mg,y+3);
-    doc.setTextColor(0,0,0);doc.setFont('Pb','normal');doc.setFontSize(16);doc.text(o.title,mg,y+11);
-    doc.setFont('Hr','normal');doc.setFontSize(9);doc.setTextColor(100,112,138);doc.text(o.sub||'',mg,y+17);y+=22;doc.setTextColor(0,0,0)};
+  const logo=await prnLogo(true).catch(()=>null),amber=[245,165,36];
+  const head=()=>{doc.setFillColor(...navy);doc.rect(0,0,W,26,'F');doc.setFillColor(...amber);doc.rect(0,26,W,1.6,'F');
+    doc.setTextColor(255,255,255);doc.setFont('Pb','normal');doc.setFontSize(16);doc.text(o.title,mg,12.5);
+    doc.setFont('Hl','normal');doc.setFontSize(9);doc.text((o.sub||'')+(school?' · '+school:''),mg,19.5);
+    if(logo){const lh=12,lw2=lh*logo.w/logo.h;doc.addImage(logo.url,'PNG',W-mg-lw2,(26-lh)/2,lw2,lh)}else{doc.setFont('Pb','normal');doc.setFontSize(14);doc.text('Minerva',W-mg,14.5,{align:'right'})}
+    y=36;doc.setTextColor(0,0,0)};
   const np=()=>{doc.addPage();head()};head();
   for(const b of o.blocks){
     if(b.t==='br'){np();continue}
@@ -1732,11 +1769,13 @@ async function prnFonts(){
   return PRN_C=o}
 const PRN_LOGO={};
 function prnLogo(color){const k=color?'w':'k';if(PRN_LOGO[k]!==undefined)return Promise.resolve(PRN_LOGO[k]);
-  return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';
-    im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const srcs=['themes/logo-horizontal-white.svg','https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg','themes/logo-horizontal-white.png','https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.png'];
+  const tryOne=src=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{try{let w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){w=600;h=150}const sc=Math.max(1,Math.min(6,600/w)),c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
       if(!color){g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height)}
-      ok(PRN_LOGO[k]={url:c.toDataURL('image/png'),w:c.width,h:c.height})}catch(e){ok(PRN_LOGO[k]=null)}};
-    im.onerror=()=>ok(PRN_LOGO[k]=null);im.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.png'})}
+      ok({url:c.toDataURL('image/png'),w:c.width,h:c.height})}catch(e){ok(null)}};
+    im.onerror=()=>ok(null);im.src=src});
+  return (async()=>{for(const s of srcs){const r=await tryOne(s);if(r)return PRN_LOGO[k]=r}return PRN_LOGO[k]=null})()}
 async function prnLoad(){let all=[],from=0;for(;;){const r=await sb.from('timetable').select('*').order('id').range(from,from+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000}return all}
 function prnPage(doc,o){
   const W=297,H=210,mg=10,col=o.color,navy=[30,42,120],amber=[245,165,36],ink=col?[27,34,56]:[0,0,0],soft=col?[100,112,138]:[80,80,80],line=col?[200,208,224]:[0,0,0];
