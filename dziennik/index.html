@@ -683,6 +683,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .nv{min-height:44px}.nv.on{font-weight:700}.ng{letter-spacing:.08em}
 .pn{border:1px solid var(--ln)}
 </style>
+<style id="v60">
+#splash{background:#1E2A78!important;filter:none!important;transform:none!important;transition:opacity .3s,visibility .3s!important}
+#splash .lg,#splash .lg img{animation:none!important;clip-path:none!important;filter:none!important;transform:none!important}
+#splash .lg{width:min(60vw,260px)}#splash .lg:before,#splash .lg:after{display:none!important}
+#splash .sp{width:36px;height:36px;margin-top:32px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#fff;animation:sp60 .9s linear infinite}
+@keyframes sp60{to{transform:rotate(360deg)}}
+#splash .ver{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));color:#ffffffa0;font-size:.75rem}
+@media(max-width:767px){input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important}img{max-width:100%}#toasts{left:12px;max-width:none}}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -696,7 +705,7 @@ window.offTry=function(){if(navigator.onLine)location.reload();else{o.classList.
 window.offShow=function(){o.classList.add('on')};
 })();
 </script>
-<div id="splash"><i class="orb o1"></i><i class="orb o2"></i><i class="ring"></i><i class="ring r2"></i><i class="spin"></i><i class="pt" style="--x:8%;--d:0s;--s:5px"></i><i class="pt" style="--x:22%;--d:1.2s;--s:7px"></i><i class="pt" style="--x:37%;--d:0.5s;--s:4px"></i><i class="pt" style="--x:52%;--d:2.1s;--s:6px"></i><i class="pt" style="--x:66%;--d:0.8s;--s:5px"></i><i class="pt" style="--x:81%;--d:1.7s;--s:7px"></i><i class="pt" style="--x:93%;--d:0.3s;--s:4px"></i><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="pgw"><div class="pgb"><i></i></div><div class="pgm"><span>Łączenie z dziennikiem</span><span>Wczytywanie planu lekcji</span><span>Sprawdzanie ocen i frekwencji</span><span>Prawie gotowe</span></div></div><div class="sfoot">Dziennik elektroniczny</div></div>
+<div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.0</div></div>
 <script>document.getElementById('splash').classList.add('on')</script>
 <div class="md:flex min-h-screen">
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
@@ -744,6 +753,7 @@ const AS={present:'obecny',absent:'nieobecny',late:'spóźniony',excused:'uspraw
 const DAYS=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek'];
 let me,school,P={},C=[],SUB=[],T=[],ST={},PC=[],KIDS=[],tab='home',sid=null,dots={},curT=null,curC=null,rid=0,detail=null,mtab='in',pre={},dirty=false,
  curD=isoL(new Date()),curL=1,plSel=null,annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null;
+const isAuto=m=>String(m&&m.body||'').startsWith('Wiadomość automatyczna'),snd=m=>isAuto(m)?'Dziennik Minerva':nm(m.sender_id);
 const nm=id=>P[id]?P[id].first_name+' '+P[id].last_name:'-',ln=id=>P[id]?P[id].last_name+' '+P[id].first_name:'-';
 const cn=id=>C.find(c=>c.id===id)?.name||'-',sn=id=>SUB.find(s=>s.id===id)?.name||'-',tl=t=>cn(t.class_id)+' - '+sn(t.subject_id);
 const staff=()=>me.role==='teacher'||me.role==='director',dir=()=>me.role==='director';
@@ -808,7 +818,7 @@ const chips=a=>{a.forEach(x=>GR[x.id]=x);return a.filter(x=>!x.replaced_by).map(
 const beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.25);o.start();o.stop(c.currentTime+.25)}catch{}};
 const mine=x=>me.role==='student'?x===me.id:me.role==='parent'?KIDS.includes(x):true;
 const LIVE={
- message_recipients:async p=>{if(p.eventType!=='INSERT'||p.new.recipient_id!==me.id)return;const {data:m}=await sb.from('messages').select('subject,sender_id').eq('id',p.new.message_id).single();if(m){toast(nm(m.sender_id)+': '+m.subject,'info',6000);beep()}},
+ message_recipients:async p=>{if(p.eventType!=='INSERT'||p.new.recipient_id!==me.id)return;const {data:m}=await sb.from('messages').select('subject,sender_id,body').eq('id',p.new.message_id).single();if(m){toast(snd(m)+': '+m.subject,'info',6000);beep()}},
  announcements:p=>{if(p.eventType==='INSERT'&&p.new.author_id!==me.id){toast('Nowe ogłoszenie: '+p.new.title,'info',6000);beep()}},
  grades:p=>{if(p.eventType==='INSERT'&&p.new.author_id!==me.id&&!staff()&&mine(p.new.student_id)){toast('Nowa ocena: '+p.new.value,'info',5000);beep()}},
  notes:p=>{if(p.eventType==='INSERT'&&p.new.author_id!==me.id&&!staff()&&mine(p.new.student_id))toast(p.new.kind==='praise'?'Nowa pochwała':'Nowa uwaga','info',5000)},
@@ -934,7 +944,7 @@ function nav(){document.body.classList.toggle('ish',tab==='home');
   const t=[['home','Start',''],['gr','Oceny','Dziennik'],['at','Frekwencja','Dziennik'],['pl','Plan lekcji','Dziennik'],['nt','Uwagi i pochwały','Dziennik']];
   if(me.role==='parent'||(staff()&&(dir()||isHome())))t.push(['js','Usprawiedliwienia','Dziennik']);
   if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['pr','Wydruki','Dziennik']);
-  t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);t.push(['ps','Powiadomienia','Konto']);
+  t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);if(STANDALONE)t.push(['ps','Powiadomienia','Konto']);t.push(['calc','Kalkulator średniej','Konto']);
   const item=([k,l])=>`<button class="nv ${k===tab?'on':''}" onclick="go('${k}')">${ic(k)}<span>${l}</span>${dots[k]?`<em>${dots[k]>99?'99+':dots[k]}</em>`:''}</button>`;
   let pg='';const hd=t.map(x=>{const lb=x[2]!==pg&&x[2]?`<div class="ng">${x[2]}</div>`:'';pg=x[2];return lb+item(x)}).join('');
   $('#nav').innerHTML=hd;$('#mnav').innerHTML=mnavApp(t,item);
@@ -1005,6 +1015,9 @@ function weekGrid(data,cell){
   for(const n of ns){h+=`<div class="tm">${(BELLS[n-1]||[]).join('<br>')}</div>`;days.forEach(d=>{const ds=isoL(d),es=data.filter(x=>x.d===ds&&x.n===n),mk=ds===td?nowMark(n,ns):null,inner=es.map(e=>cell(e,T.find(x=>x.id===e.teaching_id),ds)).join('')+(mk&&mk.pos!=null?nowLine(mk.pos):'');h+=hol(d)?'<div class="hol"></div>':mk?`<div class="nlc ${mk.st}">${inner}</div>`:es.length?'<div>'+inner+'</div>':(data.some(x=>x.d===ds&&x.n<n)&&data.some(x=>x.d===ds&&x.n>n)?'<div></div>':'<div></div>')})}
   return h+'</div></div>'}
 const V={};V.ps=()=>viewPs();
+let CG=[];const calcOut=()=>{const w=CG.reduce((a,g)=>a+g[1],0);return w?(CG.reduce((a,g)=>a+g[0]*g[1],0)/w).toFixed(2).replace('.',','):'-'};
+const calcAdd=()=>{const g=+$('#cg').value.replace(',','.'),w=+$('#cw').value.replace(',','.');if(!(g>=1&&g<=6&&w>0))return warn('Podaj ocenę od 1 do 6 i wagę większą od 0.');CG.push([g,w]);rr()};
+V.calc=async()=>pn('Kalkulator średniej ważonej',`<div class="flex gap-2 mb-3"><input type="text" inputmode="decimal" id="cg" placeholder="Ocena"><input type="text" inputmode="decimal" id="cw" placeholder="Waga"></div><div class="flex gap-2 mb-3"><button class="btn" onclick="calcAdd()">Dodaj ocenę</button><button class="gh" onclick="CG=[];rr()">Wyczyść</button></div>${CG.map(g=>`<div>Ocena ${g[0]}, waga ${g[1]}</div>`).join('')}<h3 class="mh mt-3">Średnia: ${calcOut()}</h3>`);
 V.home=async()=>{
   const pup=me.role==='student'||me.role==='parent',ids=me.role==='student'?[me.id]:KIDS,now=new Date(),wd=now.getDay(),cid=pup?ST[sid]?.class_id:null,E=Promise.resolve({data:[],count:0}),hd=hol(now),since=me.prev_seen||new Date(0).toISOString(),d3=isoL(addD(now,-3));
   let nd=addD(now,1),g0=0;while(g0++<10&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
@@ -1031,7 +1044,7 @@ V.home=async()=>{
    :((dir()||isHome())?pn('Do rozpatrzenia',`<div class="text-center"><b class="text-4xl" style="color:var(--in)">${j.count||0}</b><p class="text-sm mu">usprawiedliwień czeka na decyzję</p><button class="gh mt-2" onclick="go('js')">Przejdź</button></div>`,'','js'):'')+pn('Ważne dzisiaj',imp)+pn('Moje przedmioty',T.filter(t=>t.teacher_id===me.id).slice(0,8).map(t=>`<button class="gh sm m-1" onclick="openT('${t.id}','one')">${esc(tl(t))}</button>`).join('')||n('Brak przydziałów - dyrekcja ustawia je w Administracji.'),'','gr');
   const c2=(pup?pn('Oceny od ostatniego logowania',newG.map(x=>row(`<div class="flex items-center gap-3"><button class="gc ${gcls(x.value)}${gXc(x.value)}" onclick="gDet('${x.id}')">${esc(x.value)}${gBadge(x)}</button><div class="text-sm"><b>${esc(sn(T.find(t=>t.id===x.teaching_id)?.subject_id))}</b><div class="text-xs mu">${me.role==='parent'?esc(nm(x.student_id))+' · ':''}${fd(x.created_at)}</div></div></div>`)).join('')||n('Brak nowych ocen.'),lk('gr','Wszystkie oceny'),'gr'):'')
    +pn('Ogłoszenia',(a.data||[]).map(x=>row(`<b>${esc(x.title)}</b><div class="text-xs mu">${esc(nm(x.author_id))} · ${fd(x.created_at)}</div><p class="text-sm">${esc(plain(x.body).slice(0,140))}${plain(x.body).length>140?'…':''}</p>`)).join('')||n('Brak ogłoszeń.'),lk('ann','Wszystkie'),'ann')
-   +pn('Nieprzeczytane wiadomości',msgs.map(x=>`<div class="py-2 cursor-pointer" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><div class="text-xs mu">${esc(nm(x.sender_id))} · ${fd(x.created_at)}</div></div>`).join('')||n('Brak nowych wiadomości.'),lk('msg','Skrzynka'),'msg');
+   +pn('Nieprzeczytane wiadomości',msgs.map(x=>`<div class="py-2 cursor-pointer" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><div class="text-xs mu">${esc(snd(x))} · ${fd(x.created_at)}</div></div>`).join('')||n('Brak nowych wiadomości.'),lk('msg','Skrzynka'),'msg');
   return `<div class="mb-4"><div class="text-xl font-bold">Dzień dobry, ${esc(me.first_name)}!</div><div class="text-sm mu">${now.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}</div></div>
   <div class="grid lg:grid-cols-3 gap-4 items-start"><div>${pn(nextDay?'Plan na '+(when==='jutro'?'jutro':when.replace(/^we? /,'')):'Dzisiejszy plan zajęć',plan,lk('pl','Cały plan'),'pl')}</div><div>${evPanel}${c2}</div><div>${c3}</div></div>`;
 };
@@ -1041,7 +1054,7 @@ V.msgOld=async()=>{
   const inbox=i.data.filter(r=>r.messages).map(r=>({...r.messages,unread:!r.read_at}));
   const rc=s.data.length?(await sb.from('message_recipients').select('message_id,recipient_id,read_at').in('message_id',s.data.map(m=>m.id))).data||[]:[];
   const unread=inbox.filter(m=>m.unread).length,inb=mtab!=='out';
-  const rows=inb?inbox.map(m=>({...m,who:nm(m.sender_id)})):s.data.map(m=>{const q=rc.filter(x=>x.message_id===m.id),r=q.map(x=>nm(x.recipient_id));return{...m,rd:q.filter(x=>x.read_at).length+'/'+q.length,who:(r.slice(0,2).join(', ')||'-')+(r.length>2?` +${r.length-2}`:'')}});
+  const rows=inb?inbox.map(m=>({...m,who:snd(m)})):s.data.map(m=>{const q=rc.filter(x=>x.message_id===m.id),r=q.map(x=>nm(x.recipient_id));return{...m,rd:q.filter(x=>x.read_at).length+'/'+q.length,who:(r.slice(0,2).join(', ')||'-')+(r.length>2?` +${r.length-2}`:'')}});
   const kf=m=>msort[0]==='f'?m.who.toLowerCase():msort[0]==='s'?m.subject.toLowerCase():m.created_at;
   rows.sort((a,b)=>(kf(a)<kf(b)?-1:kf(a)>kf(b)?1:0)*msort[1]);MIDS=inb?rows.map(m=>m.id):[];
   const th=(k,l)=>`<th style="cursor:pointer" onclick="msortBy('${k}')">${l} ${msort[0]===k?(msort[1]>0?'↑':'↓'):'↕'}</th>`;
@@ -1075,7 +1088,7 @@ V.msg=async()=>{
   const allck=inb?ck('ms_all',false,''):'';if(inb)DD.ms_all={on:x=>{MIDS.forEach(i=>FV['ms_'+i]=x);$$('.mt td:first-child .ck').forEach(b=>b.classList.toggle('on',x))}};
   const tb=rows.length?`<div class="overflow-x-auto"><table class="mt"><thead><tr>${inb?`<th style="width:44px">${allck}</th>`:''}<th>${inb?'Nadawca':'Odbiorcy'}</th><th>Temat</th><th>${inb?'Otrzymano':'Wysłano'}</th><th>Przeczytano</th></tr></thead><tbody>${rows.map(m=>{const o=`onclick="openMsg('${m.id}')"`,b=m.unread?'font-bold':'';
     const rd=m.mine&&m.rq&&m.rq.length?m.rq.filter(x=>x.read_at).length+'/'+m.rq.length:'';
-    return `<tr class="hv msg-row">${inb?`<td>${ck('ms_'+m.id,false,'')}</td>`:''}<td ${o} class="${b}">${esc(inb?nm(m.sender_id):msgTo(m))}</td><td ${o} class="${b}">${m.unread?'<span class="tag r" style="padding:0 .4rem">Nowa</span> ':''}${m.recalled_at?'<i class="mu">(wycofana)</i> ':''}${esc(msgNorm(m.subject))}</td><td ${o} class="text-xs mu" style="white-space:nowrap">${fd(m.created_at)}</td><td ${o}>${inb?(!m.unread?ic('check','text-green-600'):''):`<span class="text-xs mu">${rd}</span>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="em">Brak wiadomości.</p>';
+    return `<tr class="hv msg-row">${inb?`<td>${ck('ms_'+m.id,false,'')}</td>`:''}<td ${o} class="${b}">${esc(inb?snd(m):msgTo(m))}</td><td ${o} class="${b}">${m.unread?'<span class="tag r" style="padding:0 .4rem">Nowa</span> ':''}${m.recalled_at?'<i class="mu">(wycofana)</i> ':''}${esc(msgNorm(m.subject))}</td><td ${o} class="text-xs mu" style="white-space:nowrap">${fd(m.created_at)}</td><td ${o}>${inb?(!m.unread?ic('check','text-green-600'):''):`<span class="text-xs mu">${rd}</span>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="em">Brak wiadomości.</p>';
   const acts=(inb&&rows.length?`<button class="gh sm red" onclick="delSel()">${ic('trash')} Usuń zaznaczone</button>`:'')+(un&&inb?`<button class="gh sm" onclick="markAll()">Oznacz jako przeczytane</button>`:'');
   return `<div class="ms-top">${seg('mf',[['in','Odebrane'+(un?' ('+un+')':'')],['out','Wysłane']],f,k=>{mtab=k;rr()})}<button class="btn" onclick="mtab='new';rr()">${ic('edit')} Nowa wiadomość</button></div>`
    +pn(inb?'Odebrane':'Wysłane',`<input type="text" placeholder="Szukaj…" class="mb-3" oninput="const q=this.value.toLowerCase();$$('.msg-row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`+tb,acts,'msg')};
@@ -1087,7 +1100,7 @@ async function openMsg(id,silent){
   const d=m.recalled_at?new Date(m.recalled_at):null;
   const rec=m.mine&&m.rq&&m.rq.length?`<div class="mt-4"><div class="text-sm mu mb-1">Odbiorcy i godzina odczytu</div>`+tbl(['Odbiorca','Przeczytano'],m.rq.slice().sort((x,y)=>ln(x.recipient_id).localeCompare(ln(y.recipient_id),'pl')).map(r=>`<tr><td>${esc(nm(r.recipient_id))}</td><td>${r.read_at?ic('check','text-green-600')+' '+fd(r.read_at):'<span class="mu">nieprzeczytano</span>'}</td></tr>`))+'</div>':'';
   const meta=(l,v)=>`<div class="msg-mr"><span>${l}</span><b>${v}</b></div>`;
-  $('#main').innerHTML=pn(esc(msgNorm(m.subject)),`<div class="msg-meta">${meta('Od',esc(m.mine?nm(me.id):nm(m.sender_id)))}${meta('Do',esc(m.to.map(nm).join(', ')||'-'))}${meta('Data',fd(m.created_at))}</div>
+  $('#main').innerHTML=pn(esc(msgNorm(m.subject)),`<div class="msg-meta">${meta('Od',esc(m.mine&&!isAuto(m)?nm(me.id):snd(m)))}${meta('Do',esc(m.to.map(nm).join(', ')||'-'))}${meta('Data',fd(m.created_at))}</div>
    ${d?`<p class="mt-4 italic mu">Wiadomość wycofana przez nadawcę ${d.toLocaleDateString('pl-PL')} o ${d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}.</p>`:`<div class="msg-body">${fmt(m.text)}</div>`}
    ${rec}
    <div class="flex gap-2 mt-4 flex-wrap">${!d&&!m.mine?`<button class="btn" onclick="reply('${m.id}')">Odpowiedz</button>`:''}${!m.mine?`<button class="gh red" onclick="delOne('${id}')">${ic('trash')} Usuń</button>`:''}${!d&&m.mine&&staff()?`<button class="gh red" onclick="recall('${id}')">Wycofaj wiadomość</button>`:''}</div>`,`<button class="gh sm" onclick="detail=null;render()">${ic('back')} Wróć</button>`,'msg');
@@ -1115,7 +1128,7 @@ function compose(){
    <label class="lb mt-3">Temat</label><input type="text" id="sub" value="${esc(p0.subject||'')}"><label class="lb mt-3">Treść</label>${tbar('body')}<textarea id="body" rows="9">${esc(p0.body||'')}</textarea><button class="btn mt-3" onclick="sendMsg()">Wyślij wiadomość</button>`,'','edit');
 }
 const reply=async id=>{const {data:m}=await sb.from('messages').select('*').eq('id',id).single();if(!m)return warn('Nie można otworzyć wiadomości');
-  pre={to:m.sender_id,subject:'Re: '+msgNorm(m.subject),body:'\n\n\n--- '+nm(m.sender_id)+', '+fd(m.created_at)+' ---\n'+String(m.body||'').replace(MK,'')};mtab='new';rr()};
+  pre={to:m.sender_id,subject:'Re: '+msgNorm(m.subject),body:'\n\n\n--- '+snd(m)+', '+fd(m.created_at)+' ---\n'+String(m.body||'').replace(MK,'')};mtab='new';rr()};
 const markAll=()=>act(sb.from('message_recipients').update({read_at:new Date().toISOString()}).eq('recipient_id',me.id).is('read_at',null),async()=>{await calcDots();nav();rr()},'Oznaczono jako przeczytane');
 async function sendMsg(){
   const set=new Set();
@@ -1137,9 +1150,9 @@ async function openMsgOld(id,silent){
   await sb.from('message_recipients').update({read_at:new Date().toISOString()}).eq('message_id',id).eq('recipient_id',me.id).is('read_at',null);
   let rec='';if(m.sender_id===me.id){const {data}=await sb.from('message_recipients').select('recipient_id,read_at').eq('message_id',id);rec=`<div class="mt-2"><div class="text-sm mu mb-1">Odbiorcy i godzina odczytu:</div>`+tbl(['Odbiorca','Przeczytano'],(data||[]).slice().sort((a,b)=>ln(a.recipient_id).localeCompare(ln(b.recipient_id),'pl')).map(r=>`<tr><td>${esc(nm(r.recipient_id))}</td><td>${r.read_at?ic('check','text-green-600')+' '+fd(r.read_at):'<span class="mu">nieprzeczytano</span>'}</td></tr>`))+'</div>'}
   const d=m.recalled_at?new Date(m.recalled_at):null;detail=id;rid++;
-  $('#main').innerHTML=pn(esc(m.subject),`<p class="text-sm mu">Od: ${esc(nm(m.sender_id))} · ${fd(m.created_at)}</p>${rec}
+  $('#main').innerHTML=pn(esc(m.subject),`<p class="text-sm mu">Od: ${esc(snd(m))} · ${fd(m.created_at)}</p>${rec}
    ${d?`<p class="mt-3 italic mu">Ta wiadomość została usunięta przez nadawcę ${d.toLocaleDateString('pl-PL')} o ${d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}.</p>`:`<div class="mt-3" style="max-width:70ch">${fmt(m.body)}</div>`}
-   <div class="flex gap-2 mt-4">${!d&&m.sender_id!==me.id?`<button class="btn" onclick="reply('${m.id}')">Odpowiedz</button>`:''}${m.sender_id!==me.id?`<button class="gh red" onclick="delOne('${id}')">${ic('trash')} Usuń</button>`:''}${!d&&m.sender_id===me.id&&staff()?`<button class="gh red" onclick="recall('${id}')">Wycofaj wiadomość</button>`:''}</div>`,`<button class="gh sm" onclick="detail=null;render()">${ic('back')} Wróć</button>`);
+   <div class="flex gap-2 mt-4">${!d&&m.sender_id!==me.id&&!isAuto(m)?`<button class="btn" onclick="reply('${m.id}')">Odpowiedz</button>`:''}${m.sender_id!==me.id?`<button class="gh red" onclick="delOne('${id}')">${ic('trash')} Usuń</button>`:''}${!d&&m.sender_id===me.id&&staff()?`<button class="gh red" onclick="recall('${id}')">Wycofaj wiadomość</button>`:''}</div>`,`<button class="gh sm" onclick="detail=null;render()">${ic('back')} Wróć</button>`);
   calcDots().then(nav);
 }
 const recall=async id=>await ask('Wycofać wiadomość u wszystkich odbiorców? Zobaczą informację, że została usunięta.','Wycofaj')&&act(sb.rpc('recall_message',{p_id:id}),()=>openMsg(id,true),'Wiadomość wycofana');
@@ -1421,7 +1434,7 @@ function mnavApp(t,item){
   const sh={pl:'Plan',gr:'Oceny',at:'Frekwencja',msg:'Wiadomości',home:'Start'},mk=mainKeys(),rest=t.filter(x=>!mk.includes(x[0])).reduce((a,x)=>a+(dots[x[0]]||0),0);
   return mk.map(k=>t.find(x=>x[0]===k)).filter(Boolean).map(x=>item([x[0],sh[x[0]]||x[1]])).join('')+`<button class="nv ${mk.includes(tab)?'':'on'}" onclick="moreSheet()">${ic('more')}<span>Więcej</span>${rest?`<em>${rest>99?'99+':rest}</em>`:''}</button>`}
 function moreSheet(){
-  const rest=NAVT.filter(x=>!mainKeys().includes(x[0])&&x[0]!=='ps').concat((dir()||isHome())?[['tr','Wycieczki']]:[]).concat([['ps','Powiadomienia']]);
+  const rest=NAVT.filter(x=>!mainKeys().includes(x[0])&&x[0]!=='ps').concat((dir()||isHome())?[['tr','Wycieczki']]:[]).concat(STANDALONE?[['ps','Powiadomienia']]:[]);
   modal(`<div class="box"><div class="flex items-center gap-3 mb-3"><span class="av" style="width:46px;height:46px;font-size:1.1rem">${esc(me.first_name[0])}</span><div><b>${esc(nm(me.id))}</b><div class="text-xs mu">${RL[me.role]}${school?' · '+esc(school):''}</div></div></div>
    <div class="mgrid">${rest.map(([k,l])=>`<button class="mtl" onclick="closeModal();go('${k}')">${ic(k)}<span>${l}</span>${dots[k]?`<em>${dots[k]>99?'99+':dots[k]}</em>`:''}</button>`).join('')}</div>
    <div class="sec flex items-center justify-between"><span class="text-sm font-semibold">Rozmiar tekstu</span><span class="flex gap-2"><button class="gh sm" onclick="setFs(0)">A</button><button class="gh sm" style="font-size:1rem" onclick="setFs(1)">A</button><button class="gh sm" style="font-size:1.2rem" onclick="setFs(2)">A</button></span></div>
@@ -1459,7 +1472,7 @@ async function homeM(){
    ${j.count?`<div class="hm-c"><div class="flex items-center justify-between"><div><b class="text-lg">${j.count}</b> usprawiedliwień do rozpatrzenia</div><button class="btn sm" onclick="go('js')">Przejdź</button></div></div>`:''}
    ${pup?sec('Oceny'+(me.role==='parent'?' - '+esc(nm(stu)):''),'gr')+(gc?`<div class="hm-row">${gc}</div>`:'<div class="hm-c mu text-sm">Brak ocen.</div>'):''}
    ${pup&&(ab.data||[]).length?sec('Frekwencja - ostatnie dni','at','Cała')+`<div class="hm-c">${ab.data.map(x=>`<div class="hm-li"><b>${fdl(x.date)} · lekcja ${x.lesson_no}</b><span>${AS[x.status]}</span></div>`).join('')}</div>`:''}
-   ${unread.length?sec('Nowe wiadomości','msg','Skrzynka')+`<div class="hm-c">${unread.map(x=>`<button class="hm-li" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><span>${esc(nm(x.sender_id))} · ${fd(x.created_at)}</span></button>`).join('')}</div>`:''}
+   ${unread.length?sec('Nowe wiadomości','msg','Skrzynka')+`<div class="hm-c">${unread.map(x=>`<button class="hm-li" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><span>${esc(snd(x))} · ${fd(x.created_at)}</span></button>`).join('')}</div>`:''}
    ${sec('Ogłoszenia','ann')}<div class="hm-c">${(a.data||[]).map(x=>`<button class="hm-li" onclick="go('ann')"><b>${esc(x.title)}</b><span>${esc(nm(x.author_id))} · ${fd(x.created_at)}</span></button>`).join('')||'<span class="mu text-sm">Brak ogłoszeń.</span>'}</div>`}
 let mDay=null,ALLDAY=null;
 function weekM(days,ns,data,cell,td){
@@ -2260,7 +2273,7 @@ const bulkM=(sts,by)=>`<div>${sts.map((p,i)=>`<div class="grw"><span class="arn"
 const _place=place;place=(b,w)=>{_place(b,w);if(isM())$('#popbg').classList.add('show')};
 const _closePop=closePop;closePop=()=>{_closePop();$('#popbg')?.classList.remove('show')};
 document.addEventListener('click',e=>{if(e.target.closest('.arw .ae,.gadd,.dt,.seg button'))try{navigator.vibrate&&navigator.vibrate(8)}catch{}});
-const hideSplash=()=>{const s=$('#splash');if(!s||s.dataset.h)return;s.dataset.h=1;setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,4200-performance.now()))};
+const hideSplash=()=>{const s=$('#splash');if(!s||s.dataset.h)return;s.dataset.h=1;setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),400)},Math.max(0,900-performance.now()))};
 setTimeout(hideSplash,10000);
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 function nowMark(n,ns){if(!(MOBILE&&STANDALONE))return null;const b=BELLS[n-1];if(!b||!b[0])return null;const t=nowMin(),s=tmin2(b[0]),e=tmin2(b[1]),i=ns.indexOf(n),st=t<s?'fut':t>e?'past':'cur';let pos=null;
@@ -2308,7 +2321,7 @@ if(!(typeof GATE!=='undefined'&&GATE))init();
 </script>
 <script>
 moreSheet=function(){
-  const rest=NAVT.filter(x=>!mainKeys().includes(x[0])&&x[0]!=='ps').concat((dir()||isHome())?[['tr','Wycieczki']]:[]).concat([['ps','Powiadomienia']]);
+  const rest=NAVT.filter(x=>!mainKeys().includes(x[0])&&x[0]!=='ps').concat((dir()||isHome())?[['tr','Wycieczki']]:[]).concat(STANDALONE?[['ps','Powiadomienia']]:[]);
   const fs=document.documentElement.dataset.fs||'0';
   modal(`<div class="box full">
    <div class="fh"><b>Menu</b><button class="fx" onclick="closeModal()" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
