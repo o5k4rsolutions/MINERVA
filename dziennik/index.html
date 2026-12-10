@@ -1614,7 +1614,7 @@ function editPerson(id){
     <button class="btn mt-3" onclick="addTeachMulti('${id}')">${ic('plus')} Dodaj przydziały</button></div>
     <div class="sec"><b>Wychowawca klas</b>${dd('hc',C.map(c=>[c.id,'Klasa '+c.name,c.homeroom_teacher_id&&c.homeroom_teacher_id!==id?'ma: '+nm(c.homeroom_teacher_id):'']),hc,{multi:1,ph:'Nie jest wychowawcą'})}<button class="btn mt-3" onclick="saveHome('${id}')">Zapisz wychowawstwo</button></div>`:''}
    <div class="sec flex flex-wrap gap-2 justify-between"><span class="flex gap-2 flex-wrap"><button class="gh" onclick="resetPw('${id}')">${ic('key')} Resetuj hasło</button>${id!==me.id?`<button class="gh red" onclick="delPerson('${id}')">${ic('trash')} Usuń konto</button>`:''}</span><button class="btn" onclick="closeModal();rr()">Gotowe</button></div></div>`)}
-const savePerson=id=>{if(!v('pfn').trim()||!v('pln').trim())return warn('Podaj imię i nazwisko.');act(sb.from('profiles').update({first_name:v('pfn').trim(),last_name:v('pln').trim()}).eq('id',id),()=>reload().then(()=>editPerson(id)),'Zapisano dane')};
+const savePerson=id=>{if(!v('pfn').trim()||!v('pln').trim())return warn('Podaj imię i nazwisko.');act(sb.rpc('rename_person',{p_id:id,p_first:v('pfn').trim(),p_last:v('pln').trim()}),()=>reload().then(()=>editPerson(id)),'Zapisano dane')};
 const delTeach=async(tid,pid)=>{if(await ask('Usunąć przydział? Powiązane oceny i wpisy planu mogą zostać usunięte.','Usuń'))act(sb.from('teaching').delete().eq('id',tid),()=>reload().then(()=>editPerson(pid)),'Usunięto przydział');else editPerson(pid)};
 function addTeachMulti(id){const rows=[];FV.tc.forEach(c=>FV.ts.forEach(s=>{if(!T.some(t=>t.teacher_id===id&&t.class_id===c&&t.subject_id===s))rows.push({class_id:c,subject_id:s,teacher_id:id})}));
   if(!FV.tc.length||!FV.ts.length)return warn('Wybierz przedmioty i klasy.');if(!rows.length)return warn('Te przydziały już istnieją.');
@@ -1949,7 +1949,7 @@ const resetBells=async()=>await ask('Przywrócić domyślne godziny (lekcje 1-10
 async function delPerson(id){const p=P[id],ex=p.role==='student'?' Zostaną usunięte także jego oceny i frekwencja.':(p.role==='teacher'||p.role==='director')?' Zostaną usunięte jego przydziały i powiązane z nimi wpisy (np. oceny wystawione w jego przedmiotach).':'';
   if(!await ask('Usunąć konto: '+nm(id)+'?'+ex+' Tej operacji nie można cofnąć.','Usuń konto'))return editPerson(id);
   const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'delete',user_id:id}});
-  if(error||data?.error){warn(data?.error||error.message);return editPerson(id)}
+  if(error||data?.error){let m=data?.error||error.message;try{const t=await error.context.text();m='Błąd '+error.context.status+': '+t.slice(0,300)}catch{}warn(m);return editPerson(id)}
   closeModal();toast('Konto usunięte');reload()}
 AD.new=back=>{
   return pn('Nowe konto',`<div class="mb-3">${seg('cr',[['student','Uczeń (z rodzicami)'],['teacher','Nauczyciel'],['director','Dyrektor']],'student',k=>{$('#cs').style.display=k==='student'?'':'none';$('#ct').style.display=k==='teacher'?'':'none'})}</div>
