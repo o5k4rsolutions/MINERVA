@@ -1181,7 +1181,7 @@ V.gr=async()=>{
     return `<div class="st"><div><b>${fa(tot)}</b><span>średnia ogólna</span></div><div><b>${data.length}</b><span>ocen łącznie</span></div><div><b>${data.filter(x=>String(sem(x))===gsem).length}</b><span>ocen w tym okresie</span></div></div>`
      +pn(`Oceny - ${esc(nm(sid))} (klasa ${esc(cn(cid))})`,`<div class="mb-3">${seg('gs',[['1','Okres 1'],['2','Okres 2']],gsem,k=>{gsem=k;rr()})}</div>`+tbl(['Przedmiot','Oceny bieżące','Średnia okresu','Propon.','Ocena okresu','Średnia roczna','Propon. roczna','Ocena roczna'],subs.map(s=>{const a=by[s]||[],cur=a.filter(x=>String(sem(x))===gsem);return `<tr><td><b>${esc(s)}</b></td><td>${chips(cur)}</td><td>${fa(wavg(cur))}</td><td>${tv(s,gsem,'proposed')}</td><td>${tv(s,gsem,'final')}</td><td><b>${fa(wavg(a))}</b></td><td>${tv(s,'y','proposed')}</td><td>${tv(s,'y','final')}</td></tr>`})),'','gr');
   }
-  const ts=myT();if(!ts.length)return pn('Oceny','<p class="em">Nie masz przypisanych klas i przedmiotów - dyrekcja ustawia je w Administracji.</p>');
+  const ts=T.filter(t=>t.teacher_id===me.id);if(!ts.length)return pn('Oceny','<p class="em">Nie masz przypisanych klas i przedmiotów - dyrekcja ustawia je w Administracji.</p>');
   const t=ts.find(x=>x.id===curT);
   if(!t||gmode==='list')return pn('Nauczane przedmioty',`<input type="text" placeholder="Filtruj klasy i przedmioty…" class="mb-3" style="max-width:320px" oninput="const q=this.value.toLowerCase();$$('.trow').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`+tbl(['Klasa','Przedmiot','Nauczyciel',''],ts.slice().sort((a,b)=>cn(a.class_id).localeCompare(cn(b.class_id),'pl',{numeric:true})||sn(a.subject_id).localeCompare(sn(b.subject_id),'pl')).map(x=>`<tr class="trow"><td><b>${esc(cn(x.class_id))}</b></td><td>${esc(sn(x.subject_id))}</td><td>${esc(nm(x.teacher_id))}</td><td style="white-space:nowrap"><button class="btn sm" onclick="openT('${x.id}','one')">Oceny</button> <button class="gh sm" onclick="openT('${x.id}','bulk')">Oceny seryjnie</button> <button class="gh sm" onclick="atFor('${x.id}')">Frekwencja</button></td></tr>`)),'','gr');
   const sts=classStudents(t.class_id),{data:g,error}=await sb.from('grades').select('*').eq('teaching_id',t.id).order('created_at');if(error)throw error;
@@ -1502,7 +1502,7 @@ V.ad=async()=>{
   if(g)return `<div class="mb-3"><button class="gh sm" onclick="adGrp=null;rr()">${ic('back')} Administracja</button></div><h2 class="text-lg font-bold mb-3">${g.t}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${g.items.map(x=>tile(`adTab='${x[0]}';rr()`,x[1],x[2])).join('')}</div>`;
   const n=k=>Object.values(P).filter(p=>p.role===k).length,
    ds={usr:`${n('teacher')+n('director')} pracowników · ${n('student')} uczniów · ${n('parent')} rodziców`,cls:`${C.length} klas · ${SUB.length} przedmiotów · ${TB.length} podręczników`,pln:'Plan, zastępstwa, dzwonki, dni wolne'};
-  return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${ADG.map(x=>tile(`adGrp='${x.k}';rr()`,x.i,x.t,ds[x.k])).join('')}${tile("adTab='tpa';rr()",'book','Tematy i frekwencja','Wpisy nauczycieli z całej szkoły')}</div>`;
+  return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${ADG.map(x=>tile(`adGrp='${x.k}';rr()`,x.i,x.t,ds[x.k])).join('')}${tile("adTab='allgr';rr()",'book','Wszystkie oceny','Podgląd ocen z całej szkoły')}${tile("adTab='tpa';rr()",'book','Tematy i frekwencja','Wpisy nauczycieli z całej szkoły')}</div>`;
 };
 const AD={};
 const pageN=async(mk,max)=>{let all=[];for(let i=0;i<max;i++){const r=await mk().range(i*1000,i*1000+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break}return all};
@@ -1909,6 +1909,13 @@ AD.log=async back=>{
 const plgGo=i=>{const x=PLGR[i];if(!x)return;if(x.class_id&&byId(C,x.class_id))plSel=byId(C,x.class_id).id;wk=mon(x.date?new Date(x.date+'T12:00'):new Date());go('pl')};
 let tpaD=null,tpaC='all',TPAD={};
 const pageAll=async mk=>{let all=[],from=0;for(;;){const r=await mk().range(from,from+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000}return all};
+let agT='';
+AD.allgr=async back=>{if(!dir())return '';
+  const t=T.find(x=>x.id===agT),opts=T.map(x=>[x.id,cn(x.class_id)+' · '+sn(x.subject_id)+' · '+nm(x.teacher_id)]).sort((a,b)=>a[1].localeCompare(b[1],'pl',{numeric:true}));
+  let body='<p class="em">Wybierz klasę i przedmiot.</p>';
+  if(t){const {data,error}=await sb.from('grades').select('*').eq('teaching_id',t.id).order('created_at');if(error)throw error;
+    body=tbl(['Uczeń','Okres 1','Średnia','Okres 2','Średnia','Średnia roczna'],classStudents(t.class_id).map(p=>{const a=data.filter(g=>g.student_id===p.id),x=a.filter(g=>sem(g)===1),y=a.filter(g=>sem(g)===2);return `<tr><td><b>${esc(ln(p.id))}</b></td><td>${chips(x)}</td><td>${fa(wavg(x))}</td><td>${chips(y)}</td><td>${fa(wavg(y))}</td><td>${fa(wavg(a))}</td></tr>`}))}
+  return `<div class="mb-3">${back}</div>`+pn('Wszystkie oceny',`<div class="mb-3">${dd('agt',opts,agT,{ph:'Wybierz…',on:k=>{agT=k;rr()}})}</div>`+body)};
 AD.tpa=async back=>{
   if(!tpaD)tpaD=isoL(new Date());
   const d=tpaD,date=new Date(d+'T12:00'),wd=date.getDay(),hl=hol(date);
