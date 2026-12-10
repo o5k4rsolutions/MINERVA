@@ -815,7 +815,9 @@ const gOrig=x=>{let g=x,n=0;while(g&&g.replaces&&GR[g.replaces]&&n++<20)g=GR[g.r
 const gXc=v=>({NB:' gnb',BP:' gbp',NK:' gnk'}[v]||'');
 const gBadge=x=>{const o=gOrig(x);return o?`<small class="go">[${esc(o.value)}]</small>`:''};
 const chips=a=>{a.forEach(x=>GR[x.id]=x);return a.filter(x=>!x.replaced_by).map(x=>`<button class="gc ${gcls(x.value)}${gXc(x.value)}" onclick="gDet('${x.id}')">${esc(x.value)}${gBadge(x)}</button>`).join('')||'<span class="mu">-</span>'};
-const beep=()=>{try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.25);o.start();o.stop(c.currentTime+.25)}catch{}};
+let SND;const ac=()=>{SND=SND||new(window.AudioContext||window.webkitAudioContext)();if(SND.state!=='running')SND.resume();return SND};
+addEventListener('pointerdown',()=>{try{ac()}catch{}},{passive:true});
+const beep=()=>{try{const c=ac(),t=c.currentTime+.02;[[659.25,0],[830.61,.11],[987.77,.22]].forEach(([f,d])=>[[1,.11],[2,.025]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+(h>1?.35:.9));o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+1)}))}catch{}};
 const mine=x=>me.role==='student'?x===me.id:me.role==='parent'?KIDS.includes(x):true;
 const LIVE={
  message_recipients:async p=>{if(p.eventType!=='INSERT'||p.new.recipient_id!==me.id)return;const {data:m}=await sb.from('messages').select('subject,sender_id,body').eq('id',p.new.message_id).single();if(m){toast(snd(m)+': '+m.subject,'info',6000);beep()}},
@@ -944,7 +946,7 @@ function nav(){document.body.classList.toggle('ish',tab==='home');
   const t=[['home','Start',''],['gr','Oceny','Dziennik'],['at','Frekwencja','Dziennik'],['pl','Plan lekcji','Dziennik'],['nt','Uwagi i pochwały','Dziennik']];
   if(me.role==='parent'||(staff()&&(dir()||isHome())))t.push(['js','Usprawiedliwienia','Dziennik']);
   if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['pr','Wydruki','Dziennik']);
-  t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);if(STANDALONE)t.push(['ps','Powiadomienia','Konto']);t.push(['calc','Kalkulator średniej','Konto']);
+  t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);if(STANDALONE)t.push(['ps','Powiadomienia','Konto']);
   const item=([k,l])=>`<button class="nv ${k===tab?'on':''}" onclick="go('${k}')">${ic(k)}<span>${l}</span>${dots[k]?`<em>${dots[k]>99?'99+':dots[k]}</em>`:''}</button>`;
   let pg='';const hd=t.map(x=>{const lb=x[2]!==pg&&x[2]?`<div class="ng">${x[2]}</div>`:'';pg=x[2];return lb+item(x)}).join('');
   $('#nav').innerHTML=hd;$('#mnav').innerHTML=mnavApp(t,item);
@@ -1015,9 +1017,6 @@ function weekGrid(data,cell){
   for(const n of ns){h+=`<div class="tm">${(BELLS[n-1]||[]).join('<br>')}</div>`;days.forEach(d=>{const ds=isoL(d),es=data.filter(x=>x.d===ds&&x.n===n),mk=ds===td?nowMark(n,ns):null,inner=es.map(e=>cell(e,T.find(x=>x.id===e.teaching_id),ds)).join('')+(mk&&mk.pos!=null?nowLine(mk.pos):'');h+=hol(d)?'<div class="hol"></div>':mk?`<div class="nlc ${mk.st}">${inner}</div>`:es.length?'<div>'+inner+'</div>':(data.some(x=>x.d===ds&&x.n<n)&&data.some(x=>x.d===ds&&x.n>n)?'<div></div>':'<div></div>')})}
   return h+'</div></div>'}
 const V={};V.ps=()=>viewPs();
-let CG=[];const calcOut=()=>{const w=CG.reduce((a,g)=>a+g[1],0);return w?(CG.reduce((a,g)=>a+g[0]*g[1],0)/w).toFixed(2).replace('.',','):'-'};
-const calcAdd=()=>{const g=+$('#cg').value.replace(',','.'),w=+$('#cw').value.replace(',','.');if(!(g>=1&&g<=6&&w>0))return warn('Podaj ocenę od 1 do 6 i wagę większą od 0.');CG.push([g,w]);rr()};
-V.calc=async()=>pn('Kalkulator średniej ważonej',`<div class="flex gap-2 mb-3"><input type="text" inputmode="decimal" id="cg" placeholder="Ocena"><input type="text" inputmode="decimal" id="cw" placeholder="Waga"></div><div class="flex gap-2 mb-3"><button class="btn" onclick="calcAdd()">Dodaj ocenę</button><button class="gh" onclick="CG=[];rr()">Wyczyść</button></div>${CG.map(g=>`<div>Ocena ${g[0]}, waga ${g[1]}</div>`).join('')}<h3 class="mh mt-3">Średnia: ${calcOut()}</h3>`);
 V.home=async()=>{
   const pup=me.role==='student'||me.role==='parent',ids=me.role==='student'?[me.id]:KIDS,now=new Date(),wd=now.getDay(),cid=pup?ST[sid]?.class_id:null,E=Promise.resolve({data:[],count:0}),hd=hol(now),since=me.prev_seen||new Date(0).toISOString(),d3=isoL(addD(now,-3));
   let nd=addD(now,1),g0=0;while(g0++<10&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
@@ -2294,7 +2293,7 @@ pushTest=async()=>{try{
   if(!('Notification' in window))return warn('Ta przeglądarka nie obsługuje powiadomień.');
   let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();
   if(p!=='granted')return warn('Powiadomienia są zablokowane. Zezwól na nie w ustawieniach przeglądarki lub telefonu.');
-  const o={body:'Testowe powiadomienie\nTak będą wyglądać wiadomości z dziennika',icon:'icons/icon-192.png',badge:'icons/badge-96.png',lang:'pl',tag:'minerva-test',renotify:true};
+  const o={body:'Testowe powiadomienie\nTak będą wyglądać wiadomości z dziennika',icon:'icons/icon-192.png',badge:'icons/badge-96.png',lang:'pl',tag:'minerva-test',renotify:true,silent:true};beep();
   let ok=false;
   if('serviceWorker' in navigator){const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,x)=>setTimeout(()=>x(new Error('Service worker nie jest gotowy')),4000))]);await r.showNotification('Dziennik Minerva',o);ok=true}
   if(!ok){new Notification('Dziennik Minerva',o)}
