@@ -754,6 +754,10 @@ const DAYS=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek'];
 let me,school,P={},C=[],SUB=[],T=[],ST={},PC=[],KIDS=[],tab='home',sid=null,dots={},curT=null,curC=null,rid=0,detail=null,mtab='in',pre={},dirty=false,
  curD=isoL(new Date()),curL=1,plSel=null,annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null;
 const isAuto=m=>String(m&&m.body||'').startsWith('Wiadomość automatyczna'),snd=m=>isAuto(m)?'Dziennik Minerva':nm(m.sender_id);
+const adminCall=async o=>{let {data:{session}}=await sb.auth.getSession();
+ if(!session||session.expires_at*1000<Date.now()+60000)session=(await sb.auth.refreshSession()).data.session;
+ if(!session)return{data:{error:'Sesja wygasła. Wyloguj się i zaloguj ponownie.'},error:null};
+ return sb.functions.invoke('admin-users',{...o,headers:{Authorization:'Bearer '+session.access_token}})};
 const nm=id=>P[id]?P[id].first_name+' '+P[id].last_name:'-',ln=id=>P[id]?P[id].last_name+' '+P[id].first_name:'-';
 const cn=id=>C.find(c=>c.id===id)?.name||'-',sn=id=>SUB.find(s=>s.id===id)?.name||'-',tl=t=>cn(t.class_id)+' - '+sn(t.subject_id);
 const staff=()=>me.role==='teacher'||me.role==='director',dir=()=>me.role==='director';
@@ -1948,7 +1952,7 @@ const rmLesson=async n=>await ask('Usunąć lekcję '+n+'? Wpisy w planie tej le
 const resetBells=async()=>await ask('Przywrócić domyślne godziny (lekcje 1-10, bez lekcji 0)?','Przywróć')&&act(sb.from('bells').delete().eq('school_id',me.school_id),reload,'Przywrócono domyślne godziny');
 async function delPerson(id){const p=P[id],ex=p.role==='student'?' Zostaną usunięte także jego oceny i frekwencja.':(p.role==='teacher'||p.role==='director')?' Zostaną usunięte jego przydziały i powiązane z nimi wpisy (np. oceny wystawione w jego przedmiotach).':'';
   if(!await ask('Usunąć konto: '+nm(id)+'?'+ex+' Tej operacji nie można cofnąć.','Usuń konto'))return editPerson(id);
-  const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'delete',user_id:id}});
+  const {data,error}=await adminCall({body:{action:'delete',user_id:id}});
   if(error||data?.error){let m=data?.error||error.message;try{const t=await error.context.text();m='Błąd '+error.context.status+': '+t.slice(0,300)}catch{}warn(m);return editPerson(id)}
   closeModal();toast('Konto usunięte');reload()}
 AD.new=back=>{
@@ -1963,7 +1967,7 @@ async function createAcc(){
   if(role==='teacher'&&(FV.csub.length>0)!==(FV.ccl.length>0))return warn('Wybierz przedmioty ORAZ klasy, w których nauczyciel ma uczyć (albo żadnych).');
   if(role==='student')Object.assign(body,{class_id:FV.cc||null,birth_date:FV.cb||null,mother:v('cm'),father:v('cfa'),guardian:v('cg')});
   else Object.assign(body,{subject_ids:role==='teacher'?FV.csub:[],class_id:role==='teacher'?FV.chr||null:null,class_ids:role==='teacher'?FV.ccl:[]});
-  const {data,error}=await sb.functions.invoke('admin-users',{body});
+  const {data,error}=await adminCall({body});
   if(error||data?.error)return warn(data?.error||error.message);
   showAccts(data.accounts);toast('Konto utworzone');
   if(role==='teacher'&&!data.assigned&&FV.csub.length&&FV.ccl.length){await load();const np=Object.values(P).find(p=>p.login===data.accounts[0].login);
@@ -2001,7 +2005,7 @@ async function impRun(){
   const accts=[],fails=[];let done=0;
   for(const r of rows){
     o.innerHTML=`<div class="tag y">Importowanie… ${done}/${rows.length}</div> <span class="mu">${esc(r.first_name+' '+r.last_name)}</span>`;
-    try{const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'create',role:'student',first_name:r.first_name,last_name:r.last_name,class_id:r.cls?byName[r.cls.toLowerCase()]:null,birth_date:r.birth_date,mother:r.mother,father:r.father,guardian:r.guardian}});
+    try{const {data,error}=await adminCall({body:{action:'create',role:'student',first_name:r.first_name,last_name:r.last_name,class_id:r.cls?byName[r.cls.toLowerCase()]:null,birth_date:r.birth_date,mother:r.mother,father:r.father,guardian:r.guardian}});
       if(error||data?.error)fails.push(`Wiersz ${r.n} (${r.first_name} ${r.last_name}): ${data?.error||error.message}`);else{(data.accounts||[]).forEach(a=>accts.push(a))}}
     catch(e){fails.push(`Wiersz ${r.n} (${r.first_name} ${r.last_name}): ${e.message||e}`)}
     done++}
@@ -2012,7 +2016,7 @@ async function impRun(){
   else warn('Nie utworzono żadnego konta.')}
 async function resetPw(id){
   if(!await ask('Wygenerować nowe hasło jednorazowe? Stare przestanie działać.','Resetuj'))return editPerson(id);
-  const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'reset',user_id:id}});
+  const {data,error}=await adminCall({body:{action:'reset',user_id:id}});
   if(error||data?.error)return warn(data?.error||error.message);
   showAccts(data.accounts);
 }
