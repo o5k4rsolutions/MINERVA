@@ -1271,10 +1271,28 @@ V.at=async()=>{
   const stat=p=>{let ok=0,tot=0;past.forEach(l=>{const s=hm[p.id+'|'+l.d+'|'+l.n];if(!s)return;tot++;if(s==='present'||s==='late')ok++});return{ok,tot}};
   let cols;
   if(hv)cols=[...hist.map(l=>({l,hd:`${l.d.slice(8)}.${l.d.slice(5,7)}`,sub:atView==='cls'?(sn(T.find(x=>String(x.id)===String(l.s))?.subject_id)||'').slice(0,10)+' · '+l.n:'lekcja '+l.n,get:p=>hm[p.id+'|'+l.d+'|'+l.n]})),{my:1}];
-  else{const N=Math.min(MAXL,Math.max(7,curL,...B.data.map(e=>e.lesson_no),...A.data.map(a=>a.lesson_no)));cols=LNS().filter(n=>n>0?n<=N:(n===curL||B.data.some(e=>e.lesson_no===0)||A.data.some(a=>a.lesson_no===0))).map(n=>n===curL?{my:1}:{hd:n,sub:'',title:B.data.filter(e=>e.lesson_no===n).map(e=>sn(T.find(x=>x.id===e.teaching_id)?.subject_id)).join(', '),get:p=>oth[p.id+'|'+n]})}
+  else{const N=Math.min(MAXL,Math.max(7,curL,...B.data.map(e=>e.lesson_no),...A.data.map(a=>a.lesson_no)));
+    const cIds=T.filter(x=>String(x.class_id)===String(t.class_id)).map(x=>x.id),TPc={};
+    if(cIds.length){const rt=await sb.from('lesson_topics').select('*').eq('date',curD).in('teaching_id',cIds);(rt.data||[]).forEach(x=>TPc[x.teaching_id+'|'+x.lesson_no]=x.topic)}
+    const EN=wk5&&!ho?entries(B.data,mon(dt),r=>r.d===curD&&String(r.class_id)===String(t.class_id)):[];
+    const tip=n=>{const es=EN.filter(e=>e.n===n&&e.st!=='moved'),dead=EN.filter(e=>e.n===n&&e.st==='moved'),hrs=(BELLS[n-1]||[]).join(' - ');
+      const L=['Lekcja '+n+(hrs?' ('+hrs+')':'')];
+      es.forEach(e=>{const x=T.find(y=>String(y.id)===String(e.teaching_id)),sb_=e.st==='sub',cx=e.st==='cancel';
+        L.push((cx?'✖ ':'')+sn(sb_?(e.subj||x?.subject_id):x?.subject_id)+' - '+nm(sb_?e.sub:x?.teacher_id)+(cx?' (odwołana)':'')+(sb_?' (zastępstwo za '+nm(x?.teacher_id)+')':'')+(e.st==='in'?' (przeniesiona tu)':'')+(e.grp?' · grupa '+e.grp:''));
+        const tp=TPc[e.teaching_id+'|'+n];if(tp)L.push('Temat: '+tp);if(e.note)L.push('Uwaga: '+e.note)});
+      dead.forEach(e=>L.push('↪ '+sn(T.find(y=>String(y.id)===String(e.teaching_id))?.subject_id)+' (przeniesiona)'));
+      if(!es.length&&!dead.length)L.push('Brak lekcji w planie');
+      const vals=sts.map(p=>oth[p.id+'|'+n]).filter(Boolean);
+      if(vals.length){const ab=sts.filter(p=>{const v=oth[p.id+'|'+n];return v==='absent'||v==='excused'}),lt=sts.filter(p=>oth[p.id+'|'+n]==='late');
+        L.push('Obecnych: '+vals.filter(v=>v==='present'||v==='late').length+'/'+vals.length);
+        if(ab.length)L.push('Nieobecni: '+ab.slice(0,8).map(p=>ln(p.id)).join(', ')+(ab.length>8?' +'+(ab.length-8):''));
+        if(lt.length)L.push('Spóźnieni: '+lt.slice(0,5).map(p=>ln(p.id)).join(', ')+(lt.length>5?' +'+(lt.length-5):''))}
+      else L.push('Frekwencja jeszcze niewpisana');
+      return L.join('\n')};
+    cols=LNS().filter(n=>n>0?n<=N:(n===curL||B.data.some(e=>e.lesson_no===0)||A.data.some(a=>a.lesson_no===0))).map(n=>n===curL?{my:1,tt:tip(n)+'\n(ta lekcja - właśnie sprawdzasz)'}:{hd:n,sub:EN.some(e=>e.n===n&&e.st==='cancel')?'odw.':EN.some(e=>e.n===n&&e.st==='sub')?'zast.':'',title:tip(n),get:p=>oth[p.id+'|'+n]})}
   const cnt=(c,k)=>{const v=sts.map(c.get).filter(Boolean);return v.length?(k?v.filter(x=>x==='absent'||x==='excused').length:v.filter(x=>x==='present'||x==='late').length):''};
   const ip=sts.filter(p=>ATT[p.id]==='present'||ATT[p.id]==='late').length;
-  const head=`<tr><th>Nr</th><th>Uczeń</th>${cols.map(c=>c.my?`<th class="myc">${hv?`${curD.slice(8)}.${curD.slice(5,7)}<small>lekcja ${curL} (ta)</small>`:curL}</th>`:c.l?`<th class="hc" title="${ts.some(x=>x.id===c.l.s)?'Otwórz tę lekcję do edycji':esc(sn(T.find(x=>String(x.id)===String(c.l.s))?.subject_id))}" ${ts.some(x=>x.id===c.l.s)?`onclick="atOpen('${c.l.d}',${c.l.n},'${c.l.s}')"`:'style="cursor:default"'}>${c.hd}<small>${c.sub}</small></th>`:`<th title="${esc(c.title)}">${c.hd}</th>`).join('')}${hv?'<th>Frekw.</th>':''}</tr>`;
+  const head=`<tr><th>Nr</th><th>Uczeń</th>${cols.map(c=>c.my?`<th class="myc"${c.tt?` title="${esc(c.tt)}"`:''}>${hv?`${curD.slice(8)}.${curD.slice(5,7)}<small>lekcja ${curL} (ta)</small>`:curL}</th>`:c.l?`<th class="hc" title="${ts.some(x=>x.id===c.l.s)?'Otwórz tę lekcję do edycji':esc(sn(T.find(x=>String(x.id)===String(c.l.s))?.subject_id))}" ${ts.some(x=>x.id===c.l.s)?`onclick="atOpen('${c.l.d}',${c.l.n},'${c.l.s}')"`:'style="cursor:default"'}>${c.hd}<small>${c.sub}</small></th>`:`<th title="${esc(c.title)}" style="cursor:help">${c.hd}${c.sub?`<small>${c.sub}</small>`:''}</th>`).join('')}${hv?'<th>Frekw.</th>':''}</tr>`;
   const body=sts.map((p,i)=>{const st=stat(p);return `<tr><td class="mu">${i+1}</td><td style="white-space:nowrap"><b>${esc(ln(p.id))}</b></td>${cols.map(c=>{if(c.my)return `<td class="myc"><button class="ae ac ${ATT[p.id]}" id="ae_${p.id}"${ATTLOCK[p.id]?' style="opacity:.65;cursor:not-allowed" title="Usprawiedliwione - zmienia tylko wychowawca"':''} onclick="attSet('${p.id}')">${SYM[ATT[p.id]]}</button></td>`;const s=c.get(p);return `<td><span class="ac ${s||'none'}">${s?SYM[s]:'·'}</span></td>`}).join('')}${hv?`<td title="${st.tot-st.ok} nieobecności z ${st.tot} lekcji"><b>${st.tot?Math.round(st.ok/st.tot*100)+'%':'-'}</b></td>`:''}</tr>`}).join('');
   const foot=['Obecnych','Nieobecnych'].map((l,k)=>`<tr><td></td><td style="text-align:left">${l}</td>${cols.map(c=>c.my?`<td class="myc" id="${k?'cnt_a':'cnt_p'}">${k?sts.length-ip:ip}</td>`:`<td>${cnt(c,k)}</td>`).join('')}${hv?'<td></td>':''}</tr>`).join('');
   TBX=await tbCtx(t);
@@ -1661,7 +1679,8 @@ async function saveBlock(){
     if(over.length&&!await ask('W tych terminach są już lekcje ('+over.length+'). Zastąpić je?','Zastąp'))return;
     let sub=SUB.find(x=>x.name.toLowerCase()===name.toLowerCase());
     if(!sub){const r=await sb.from('subjects').insert({school_id:me.school_id,name}).select().single();if(r.error)throw r.error;sub=r.data}
-    let t=T.find(x=>x.class_id===curC&&x.subject_id===sub.id&&x.teacher_id===tid);
+    let t=T.find(x=>x.class_id===curC&&x.subject_id===sub.id);
+    if(t&&t.teacher_id!==tid){const u=await sb.from('teaching').update({teacher_id:tid}).eq('id',t.id).select().single();if(u.error)throw u.error;t=u.data}
     if(!t){const r=await sb.from('teaching').insert({class_id:curC,subject_id:sub.id,teacher_id:tid}).select().single();if(r.error)throw r.error;t=r.data}
     if(over.length){const r=await sb.from('timetable').delete().in('id',over.map(x=>x.id));if(r.error)throw r.error}
     const rows=[];days.forEach(d=>lessons.forEach(n=>rows.push({class_id:curC,teaching_id:t.id,weekday:d,lesson_no:n})));
