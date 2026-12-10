@@ -1714,7 +1714,23 @@ function chEditAt(cid,d,n,tid,st){let k;
   if(st==='in'){const mi=CH.find(x=>x.kind==='moved_in'&&x.class_id===cid&&x.date===d&&x.lesson_no===n&&x.teaching_id===tid);k=mi&&CH.find(x=>x.kind==='moved_out'&&x.grp===mi.grp)}
   else k=CH.find(x=>x.class_id===cid&&x.date===d&&x.lesson_no===n&&x.teaching_id===tid&&(st==='cancel'?x.kind==='cancelled':st==='moved'?x.kind==='moved_out':x.kind==='substitution'));
   if(!k)return warn('Nie znaleziono tej zmiany.');chEdit(k.id)}
-const delChg=async(id,g)=>await ask('Usunąć tę zmianę w planie?','Usuń')&&act(g?sb.from('timetable_changes').delete().eq('grp',g):sb.from('timetable_changes').delete().eq('id',id),reload,'Usunięto zmianę');
+const delChg=async(id,g)=>{if(!await ask('Usunąć tę zmianę w planie?','Usuń'))return;
+  const rows=g?CH.filter(x=>x.grp===g&&x.kind==='moved_out'):CH.filter(x=>x.id===id&&x.kind!=='moved_in'),items=rows.map(chItem).map(i=>({...i,restored:1}));
+  return act(g?sb.from('timetable_changes').delete().eq('grp',g):sb.from('timetable_changes').delete().eq('id',id),async()=>{notifyCh(items);await reload()},'Usunięto zmianę')};
+const chItem=k=>({kind:k.kind==='moved_out'?'moved':k.kind,class_id:k.class_id,date:k.date,lesson_no:k.lesson_no,teaching_id:k.teaching_id,sub_teacher_id:k.sub_teacher_id,sub_subject_id:k.sub_subject_id,note:k.note,to:k.kind==='moved_out'?CH.find(x=>x.grp===k.grp&&x.kind==='moved_in'):null});
+async function notifyCh(items){
+  try{const by={};
+  items.forEach(it=>{const t=T.find(x=>String(x.id)===String(it.teaching_id));if(!t)return;
+    const hrs=(BELLS[it.lesson_no-1]||[]).join(' - '),subj=sn(t.subject_id),head=fdl(it.date)+' · lekcja '+it.lesson_no+(hrs?' ('+hrs+')':'')+' · klasa '+cn(it.class_id)+' · '+subj;
+    const add=(id,txt)=>{if(!id||id===me.id)return;(by[id]??=[]).push('• '+head+'\n  '+txt+(it.note?'\n  Uwaga: '+it.note:''))};
+    const sj=it.sub_subject_id&&it.sub_subject_id!==t.subject_id?' (przedmiot: '+sn(it.sub_subject_id)+')':'';
+    if(it.restored){add(t.teacher_id,'Zmiana została anulowana - lekcja odbędzie się zgodnie z planem.');if(it.kind==='substitution')add(it.sub_teacher_id,'Zaplanowane zastępstwo zostało anulowane.');return}
+    if(it.kind==='cancelled')add(t.teacher_id,'Lekcja została ODWOŁANA.');
+    else if(it.kind==='moved'){const to=it.to;add(t.teacher_id,'Lekcja została PRZENIESIONA'+(to?' na '+fdl(to.date)+', lekcja '+to.lesson_no+((BELLS[to.lesson_no-1]||[]).length?' ('+BELLS[to.lesson_no-1].join(' - ')+')':''):'')+'.')}
+    else if(it.kind==='substitution'){add(it.sub_teacher_id,'Masz zaplanowane ZASTĘPSTWO za '+nm(t.teacher_id)+sj+'.');add(t.teacher_id,'Twoją lekcję zastąpi '+nm(it.sub_teacher_id)+sj+'.')}});
+  for(const id of Object.keys(by)){const n=by[id].length;
+    const r=await sb.rpc('send_message',{p_subject:'Zmiana w planie lekcji'+(n>1?' ('+n+')':''),p_body:'Wiadomość automatyczna - zmiana w Twoim planie:\n\n'+by[id].join('\n\n')+'\n\n⟦to:'+id+'⟧',p_to:[id]});if(r.error)console.warn('notifyCh',r.error.message)}
+  }catch(e){console.warn('notifyCh',e)}}
 function chPick(cid,d,n,tid){
   const t=T.find(x=>x.id===tid),L=LNS().map(i=>[i,'Lekcja '+i]),
    tch=Object.values(P).filter(p=>['teacher','director'].includes(p.role)).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')).map(p=>[p.id,ln(p.id)]);
@@ -1734,7 +1750,8 @@ function saveChg(cid,d,n,tid){const k=FV.ck,okd=q=>{const x=new Date(q+'T12:00')
   if(k==='substitution')rows=[{...b,kind:'substitution',sub_teacher_id:FV.ct2,sub_subject_id:FV.cs2||null}];
   else if(k==='cancelled')rows=[{...b,kind:'cancelled'}];
   else{const g=crypto.randomUUID();rows=[{...b,kind:'moved_out',grp:g},{...b,kind:'moved_in',date:FV.md,lesson_no:+FV.mn2,grp:g}]}
-  act(sb.from('timetable_changes').insert(rows),async()=>{closeModal();await reload()},'Zapisano zmianę')}
+  const its=k==='moved'?[{...chItem({...rows[0]}),kind:'moved',to:{date:rows[1].date,lesson_no:rows[1].lesson_no}}]:rows.map(chItem);
+  act(sb.from('timetable_changes').insert(rows),async()=>{notifyCh(its);closeModal();await reload()},'Zapisano zmianę')}
 AD.off=back=>pn('Nowy dzień wolny',`<div class="grid md:grid-cols-4 gap-3 items-end"><div><label class="lb">Od</label>${dp('od','')}</div><div><label class="lb">Do (opcjonalnie)</label>${dp('od2','')}</div><div><label class="lb">Nazwa</label><input type="text" id="odn" placeholder="np. Dzień dyrektorski"></div><div><button class="btn" onclick="addOff()">${ic('plus')} Dodaj</button></div></div>`,back,'cal')
  +pn('Dni wolne ustawione przez dyrekcję',Object.values(DOFF).length?tbl(['Data','Nazwa',''],Object.values(DOFF).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<tr><td>${fdl(x.date)}</td><td>${esc(x.name)}</td><td><button class="gh sm red" onclick="delOff('${x.id}')">${ic('trash')}</button></td></tr>`)):'<p class="em">Brak.</p>','','cal');
 function addOff(){const a=FV.od,b=FV.od2||a,nmv=v('odn').trim();if(!a||!nmv)return warn('Podaj datę i nazwę.');if(b<a)return warn('Data końcowa jest przed początkową.');
@@ -2114,7 +2131,7 @@ function chEdit(id){const k=CH.find(x=>x.id===id);if(!k)return;
 function chSave(id){const k=CH.find(x=>x.id===id);if(!k)return;const note=v('cen').trim()||null;
  if(k.kind==='moved_out')return act(sb.from('timetable_changes').update({note}).eq('grp',k.grp),async()=>{closeModal();await reload()},'Zapisano zmianę');
  const kind=FV.cek||k.kind;if(kind==='substitution'&&!FV.cet)return warn('Wybierz nauczyciela zastępującego.');
- act(sb.from('timetable_changes').update({kind,note,sub_teacher_id:kind==='substitution'?FV.cet:null,sub_subject_id:kind==='substitution'?(FV.ces2||null):null}).eq('id',id),async()=>{closeModal();await reload()},'Zapisano zmianę')}
+ act(sb.from('timetable_changes').update({kind,note,sub_teacher_id:kind==='substitution'?FV.cet:null,sub_subject_id:kind==='substitution'?(FV.ces2||null):null}).eq('id',id),async()=>{if(kind!==k.kind||(kind==='substitution'&&FV.cet!==k.sub_teacher_id))notifyCh([chItem({...k,kind,note,sub_teacher_id:kind==='substitution'?FV.cet:null,sub_subject_id:kind==='substitution'?(FV.ces2||null):null})]);closeModal();await reload()},'Zapisano zmianę')}
 const EVN={test:['Sprawdzian','r'],quiz:['Kartkówka','y'],homework:['Praca domowa','b'],task:['Zadanie','g'],project:['Projekt',''],other:['Wydarzenie','b']};
 let EVC=[],EVADD=false;const EVM={};
 const EVR=/^\u2063L\d+\u2063/,evLn=x=>{if(x.lesson_no!=null&&x.lesson_no!=='')return +x.lesson_no;const m=String(x.title||'').match(/^\u2063L(\d+)\u2063/);return m?+m[1]:null};
@@ -2236,7 +2253,7 @@ async function absSave(){
   const rows=ABP.map((p,i)=>{const c=FV['abp'+i];if(!c)return null;const b={school_id:me.school_id,class_id:p.r.class_id,date:p.d,lesson_no:p.r.n,teaching_id:p.r.teaching_id,note};
     if(c==='cancel')return{...b,kind:'cancelled'};const id=c.slice(4),sj=p.sj[id];return{...b,kind:'substitution',sub_teacher_id:id,sub_subject_id:sj&&sj!==p.subj?sj:null}}).filter(Boolean);
   if(!rows.length){toast('Zapisano nieobecność');return reload()}
-  act(sb.from('timetable_changes').insert(rows),reload,'Zapisano nieobecność i '+rows.length+' zmian w planie')}
+  act(sb.from('timetable_changes').insert(rows),async()=>{notifyCh(rows.map(chItem));await reload()},'Zapisano nieobecność i '+rows.length+' zmian w planie')}
 const absDel=async id=>await ask('Usunąć zgłoszenie nieobecności? (zmiany w planie usuń osobno w „Zmiany w planie”)','Usuń')&&act(sb.from('teacher_absences').delete().eq('id',id),reload,'Usunięto');
 const tblB=(h,rows)=>isM()?'':tbl(h,rows);
 const bulkM=(sts,by)=>`<div>${sts.map((p,i)=>`<div class="grw"><span class="arn">${i+1}</span><div class="grm"><b>${esc(ln(p.id))}</b><div class="grc">${chips(by(p))}</div></div><input type="text" class="ni inp" data-s="${p.id}" placeholder="ocena" maxlength="8" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();$$('.ni')[${i+1}]?.focus()}"></div>`).join('')}</div>`;
