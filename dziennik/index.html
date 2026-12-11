@@ -358,6 +358,7 @@ button.ae.present{background:#e8f6ec;border-color:#a7d9b3}
 .tbt.us em{color:var(--mu);border-color:var(--ln)}
 .tbt.ro{cursor:default}.tbt.ro:hover{background:none}
 .tbk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;border:1px solid var(--ln);border-radius:14px;padding:.75rem 1rem;margin-bottom:.6rem;background:#fff;transition:border-color .15s,box-shadow .15s}
+.tbk:hover{border-color:var(--in);box-shadow:0 4px 14px -8px #1e2a7855}
 .tbk:hover{border-color:var(--in);box-shadow:0 4px 14px -8px #1e2a7866}
 .tbk b{display:block;color:var(--in)}.tbk span{color:var(--mu);font-size:.8rem}
 textarea#tbt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
@@ -752,7 +753,7 @@ const RL={director:'Dyrektor',teacher:'Nauczyciel',parent:'Rodzic/opiekun',stude
 const AS={present:'obecny',absent:'nieobecny',late:'spóźniony',excused:'usprawiedliwiony'};
 const DAYS=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek'];
 let me,school,P={},C=[],SUB=[],T=[],ST={},PC=[],KIDS=[],tab='home',sid=null,dots={},curT=null,curC=null,rid=0,detail=null,mtab='in',pre={},dirty=false,
- curD=isoL(new Date()),curL=1,plSel=null,annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null;
+ curD=isoL(new Date()),curL=1,plSel=null,annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null,clsAtD=null;
 const isAuto=m=>String(m&&m.body||'').startsWith('Wiadomość automatyczna'),snd=m=>isAuto(m)?'Dziennik Minerva':nm(m.sender_id);
 const adminCall=async o=>{let {data:{session}}=await sb.auth.getSession();
  if(!session||session.expires_at*1000<Date.now()+60000)session=(await sb.auth.refreshSession()).data.session;
@@ -762,6 +763,7 @@ const nm=id=>P[id]?P[id].first_name+' '+P[id].last_name:'-',ln=id=>P[id]?P[id].l
 const cn=id=>C.find(c=>c.id===id)?.name||'-',sn=id=>SUB.find(s=>s.id===id)?.name||'-',tl=t=>cn(t.class_id)+' - '+sn(t.subject_id);
 const staff=()=>me.role==='teacher'||me.role==='director',dir=()=>me.role==='director';
 const isHome=()=>C.some(c=>c.homeroom_teacher_id===me.id),myT=()=>dir()?T:T.filter(t=>t.teacher_id===me.id);
+const myAtT=()=>dir()?T:T.filter(t=>t.teacher_id===me.id||C.some(c=>c.id===t.class_id&&c.homeroom_teacher_id===me.id));
 const inClass=(pid,cid)=>P[pid]?.role==='student'?ST[pid]?.class_id===cid:PC.some(r=>r.parent_id===pid&&ST[r.student_id]?.class_id===cid);
 const classStudents=cid=>Object.values(P).filter(p=>p.role==='student'&&ST[p.id]?.class_id===cid).sort((a,b)=>a.last_name.localeCompare(b.last_name,'pl'));
 const tbl=(h,rows,cls='')=>`<div class="overflow-x-auto"><table class="${cls}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -1253,7 +1255,7 @@ V.at=async()=>{
     return tabs+`<div class="st"><div><b>${pc==null?'-':pc+'%'}</b><span>frekwencja</span></div><div><b>${c('absent')}</b><span>nieobecności</span></div><div><b>${c('late')}</b><span>spóźnienia</span></div><div><b>${c('excused')}</b><span>usprawiedliwione</span></div></div>`
      +(Object.keys(by).map(k=>pn(new Date(k+'-15').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}),tbl(['Data','Lekcja','Przedmiot','Status'],by[k].map(a=>`<tr><td>${fdl(a.date)}</td><td>${a.lesson_no}</td><td>${esc(sn(T.find(t=>t.id===a.teaching_id)?.subject_id))}</td><td><span class="tag ${a.status==='late'?'y':a.status==='excused'?'b':'r'}">${AS[a.status]}</span></td></tr>`)),'','at')).join('')||pn('Nieobecności i spóźnienia','<p class="em">Brak nieobecności i spóźnień.</p>','','at'));
   }
-  let ts=myT();if(!ts.length)return pn('Frekwencja','<p class="em">Brak przypisanych lekcji.</p>');
+  let ts=myAtT();if(!ts.length)return pn('Frekwencja','<p class="em">Brak przypisanych lekcji.</p>');
   attDirty=false;
   const dt=new Date(curD+'T12:00'),wdd=dt.getDay(),ho=hol(dt),wk5=wdd>=1&&wdd<=5;
   const ids0=T.filter(x=>x.teacher_id===me.id).map(x=>x.id);
@@ -1373,12 +1375,22 @@ async function applyJ(j){const cid=ST[j.student_id]?.class_id,wd=(new Date(j.dat
   const rs=[sb.from('attendance').update({status:'excused',updated_by:me.id}).eq('student_id',j.student_id).eq('date',j.date).in('lesson_no',j.lessons).in('status',['absent','late'])];
   if(ins.length)rs.push(sb.from('attendance').upsert(ins,{onConflict:'student_id,teaching_id,date,lesson_no'}));
   const r=(await Promise.all(rs)).find(x=>x.error);if(r)warn('Przyjęto, ale nie zaktualizowano frekwencji: '+r.error.message)}
+function clsAt(tid,ln,d){curT=tid;curL=ln;curD=d;atManual=true;atSel=true;atKeep=true;go('at')}
 V.cl=async()=>{
   const cs=dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id);if(!cs.length)return pn('Moja klasa','<p class="em">Nie jesteś wychowawcą żadnej klasy.</p>');
   if(!cs.find(c=>c.id===curC))curC=cs[0].id;const sts=classStudents(curC),ids=sts.map(s=>s.id);
+  if(!clsAtD)clsAtD=isoL(new Date());
+  const dt=new Date(clsAtD+'T12:00'),wdd=(dt.getDay()+6)%7+1,ho=hol(dt),wk5=wdd>=1&&wdd<=5;
+  const ttr=wk5&&!ho?await sb.from('timetable').select('*').eq('class_id',curC).eq('weekday',wdd):{data:[]};if(ttr.error)throw ttr.error;
+  const les=ho?[]:entries(ttr.data,mon(dt),r=>r.d===clsAtD).sort((x,y)=>x.n-y.n);
   const [g,n,a]=ids.length?await Promise.all([sb.from('grades').select('*').in('student_id',ids),sb.from('notes').select('*').in('student_id',ids),sb.from('attendance').select('student_id,status').in('student_id',ids).neq('status','present')]):[{data:[]},{data:[]},{data:[]}];
   window.CLD={g:g.data,n:n.data,a:a.data};
+  const lsCards=les.map(e=>{const x=T.find(y=>y.id===e.teaching_id),dead=e.st==='cancel'||e.st==='moved';
+    if(dead)return `<button class="lc" disabled style="opacity:.55;cursor:not-allowed"><span class="av">${e.n}</span><span><b style="text-decoration:line-through">${esc(sn(e.subj||x?.subject_id))}</b><small>${(BELLS[e.n-1]||[]).join(' - ')} · lekcja odwołana/przeniesiona</small></span></button>`;
+    return `<button class="lc" onclick="clsAt('${e.teaching_id}',${e.n},'${clsAtD}')"><span class="av">${e.n}</span><span><b>${esc(sn(e.subj||x?.subject_id))}</b><small>${esc(nm(e.sub||x?.teacher_id))} · ${(BELLS[e.n-1]||[]).join(' - ')}</small></span></button>`}).join('');
+  const atp=pn('Frekwencja klasy',`<div class="flex flex-wrap items-center gap-2 mb-3"><button class="gh sm" onclick="clsAtD=isoL(addD(new Date(clsAtD+'T12:00'),-1));rr()">${ic('back')}</button><div style="width:190px">${dp('cl_atd',clsAtD,{on:x=>{clsAtD=x;rr()}})}</div><button class="gh sm" onclick="clsAtD=isoL(addD(new Date(clsAtD+'T12:00'),1));rr()"><span style="display:inline-block;transform:scaleX(-1)">${ic('back')}</span></button><button class="gh sm" onclick="clsAtD=isoL(new Date());rr()">Dziś</button><span class="text-sm mu ml-2">${dt.toLocaleDateString('pl-PL',{weekday:'long'})}${ho?' · '+ho:''}</span></div><p class="text-xs mu mb-2">Wybierz lekcję, aby sprawdzić lub poprawić frekwencję tego dnia.</p><div class="flex flex-col gap-2 lcs">${lsCards||'<p class="em">Brak lekcji w planie tego dnia.</p>'}</div>`,'','at');
   return pn('Moja klasa',`<div style="max-width:280px">${dd('cl',cs.map(c=>[c.id,'Klasa '+c.name]),curC,{on:x=>{curC=x;rr()}})}</div><p class="text-xs mu mt-2">Wychowawca: ${esc(nm(C.find(c=>c.id===curC)?.homeroom_teacher_id))} · uczniów: ${sts.length}.</p>`,'','cl')
+   +atp
    +pn('Uczniowie',sts.length?tbl(['Uczeń','Średnia','Nieobecności','Spóźnienia','Nieusprawiedliwione','Uwagi'],sts.map(p=>{const gg=g.data.filter(x=>x.student_id===p.id),ab=a.data.filter(x=>x.student_id===p.id),nn=n.data.filter(x=>x.student_id===p.id&&x.kind==='remark');const by={};gg.forEach(x=>(by[x.teaching_id]??=[]).push(x));const av=Object.values(by).map(wavg).filter(x=>x!=null);
     return `<tr class="hv" onclick="stuDet('${p.id}')"><td><b>${esc(ln(p.id))}</b></td><td>${fa(av.length?av.reduce((x,y)=>x+y,0)/av.length:null)}</td><td>${ab.filter(x=>x.status!=='late').length}</td><td>${ab.filter(x=>x.status==='late').length}</td><td>${ab.filter(x=>x.status==='absent').length}</td><td>${nn.length}</td></tr>`})):'<p class="em">Brak uczniów w klasie.</p>');
 };
@@ -1587,6 +1599,17 @@ async function tbView(id){const b=TB.find(x=>String(x.id)===String(id));if(!b)re
   try{const D=await tbTopics(id),by={};D.topics.forEach(x=>(by[x.unit_id]=by[x.unit_id]||[]).push(x));
     modal(`<div class="box w"><h3 class="mh">${ic('book')} ${esc(b.name)}</h3><p class="text-sm mu mb-2">${esc(b.publisher||'')}${b.publisher?' · ':''}${D.units.length} działów · ${D.topics.length} tematów</p><div class="tbpick">${D.units.map(u=>`<div class="tbu"><div class="tbuh">${esc(u.name)}</div>${(by[u.id]||[]).map(x=>`<div class="tbt ro"><span>${esc(x.title)}</span></div>`).join('')}</div>`).join('')}</div><div class="flex justify-end mt-3"><button class="gh" onclick="closeModal()">Zamknij</button></div></div>`)}
   catch(e){closeModal();warn(e.message||String(e))}}
+function tbPdf(){
+  const bt=id=>TB.find(b=>String(b.id)===String(id));
+  const cs=[...C].sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
+  const bl=[];
+  cs.forEach(c=>{const as=TBA.filter(a=>a.class_id===c.id).sort((x,y)=>sn(x.subject_id).localeCompare(sn(y.subject_id),'pl'));if(!as.length)return;
+    if(bl.length)bl.push({t:'p',x:'',g:2});
+    bl.push({t:'p',x:'Klasa '+c.name,b:1,s:12,g:3});
+    bl.push({t:'table',head:['Przedmiot','Podręcznik','Wydawnictwo'],rows:as.map(a=>[sn(a.subject_id),bt(a.textbook_id)?.name||'-',bt(a.textbook_id)?.publisher||'-']),w:[2,3,2]})});
+  if(!bl.length)return warn('Żadna klasa nie ma jeszcze przydzielonego podręcznika.');
+  runPdf(async()=>{if(!window.jspdf)await ldScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    return mkPdf({title:'Podręczniki w szkole',sub:'Zestawienie wg klas · '+new Date().toLocaleDateString('pl-PL'),blocks:bl})})}
 AD.tb=async back=>{
   const cnt={};
   try{const tp=await pageAll(()=>sb.from('textbook_topics').select('id,textbook_id,unit_id').order('id'));tp.forEach(x=>{const c=cnt[x.textbook_id]=cnt[x.textbook_id]||{t:0,u:new Set()};c.t++;c.u.add(x.unit_id)})}
@@ -1597,7 +1620,7 @@ AD.tb=async back=>{
    <textarea id="tbt" rows="6" placeholder="Podręcznik;Wydawnictwo;Dział;Temat;Przedmiot"></textarea><div id="tbo" class="mt-2"></div><div class="mt-3"><button class="btn" onclick="tbRun()">${ic('up')} Importuj</button></div>`,'','up');
   const books=pn(`Podręczniki (${TB.length})`,TB.length?TB.map(b=>{const c=cnt[b.id]||{t:0,u:new Set()};return `<div class="tbk"><div><b>${esc(b.name)}</b><span>${esc(b.publisher||'bez wydawnictwa')}${b.subject_id?' · '+esc(sn(b.subject_id)):''} · ${c.u.size} działów · ${c.t} tematów</span></div><div class="flex gap-2"><button class="gh sm" onclick="tbView('${b.id}')">Podgląd</button><button class="gh sm red" onclick="tbDel('${b.id}')">${ic('x')}</button></div></div>`}).join(''):'<p class="em">Nie ma jeszcze podręczników. Zaimportuj pierwszy z pliku powyżej.</p>','','book');
   const asg=[...TBA].sort((a,b)=>cn(a.class_id).localeCompare(cn(b.class_id),'pl',{numeric:true})||sn(a.subject_id).localeCompare(sn(b.subject_id),'pl'));
-  const asn=pn('Przydział do klas i przedmiotów',`<div class="grid md:grid-cols-3 gap-3 mb-3"><div><label class="lb">Podręcznik</label>${dd('tbab',TB.map(b=>[b.id,b.name,b.publisher||'']),'',{ph:'Wybierz podręcznik',on:x=>{const b=bt(x);if(b?.subject_id){FV.tbas=b.subject_id;$('#dd_tbas').innerHTML=ddb('tbas')}}})}</div><div><label class="lb">Przedmiot</label>${dd('tbas',SUB.map(s=>[s.id,s.name]),'',{ph:'Wybierz przedmiot'})}</div><div><label class="lb">Klasy</label>${dd('tbac',cs.map(c=>[c.id,'Klasa '+c.name]),[],{multi:1,ph:'Wybierz klasy'})}</div></div><button class="btn" onclick="tbAssign()">${ic('check')} Przydziel</button>
+  const asn=pn('Przydział do klas i przedmiotów',`<div class="grid md:grid-cols-3 gap-3 mb-3"><div><label class="lb">Podręcznik</label>${dd('tbab',TB.map(b=>[b.id,b.name,b.publisher||'']),'',{ph:'Wybierz podręcznik',on:x=>{const b=bt(x);if(b?.subject_id){FV.tbas=b.subject_id;$('#dd_tbas').innerHTML=ddb('tbas')}}})}</div><div><label class="lb">Przedmiot</label>${dd('tbas',SUB.map(s=>[s.id,s.name]),'',{ph:'Wybierz przedmiot'})}</div><div><label class="lb">Klasy</label>${dd('tbac',cs.map(c=>[c.id,'Klasa '+c.name]),[],{multi:1,ph:'Wybierz klasy'})}</div></div><button class="btn" onclick="tbAssign()">${ic('check')} Przydziel</button>${asg.length?` <button class="gh" onclick="tbPdf()">${ic('print')} PDF dla wszystkich klas</button>`:''}
    <div class="mt-4">${asg.length?tbl(['Klasa','Przedmiot','Podręcznik',''],asg.map(a=>`<tr><td><b>${esc(cn(a.class_id))}</b></td><td>${esc(sn(a.subject_id))}</td><td>${esc(bt(a.textbook_id)?.name||'-')} <span class="mu text-xs">${esc(bt(a.textbook_id)?.publisher||'')}</span></td><td style="text-align:right"><button class="gh sm red" onclick="tbUnassign('${a.id}')">Odbierz</button></td></tr>`)):'<p class="em">Żadna klasa nie ma jeszcze przydzielonego podręcznika. Przydzielony podręcznik pojawia się nauczycielowi przy sprawdzaniu frekwencji.</p>'}</div>`,back,'cl');
   return asn+books+imp};
 AD.ppl=back=>{
