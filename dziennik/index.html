@@ -706,7 +706,7 @@ window.offTry=function(){if(navigator.onLine)location.reload();else{o.classList.
 window.offShow=function(){o.classList.add('on')};
 })();
 </script>
-<div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.0</div></div>
+<div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.4</div></div>
 <script>document.getElementById('splash').classList.add('on')</script>
 <div class="md:flex min-h-screen">
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
@@ -884,7 +884,7 @@ const viewPs=async()=>{
   const btn=st==='on'?`<button class="btn" onclick="pushTest()">Pokaż testowe powiadomienie</button><button class="gh" onclick="pushOff()">Wyłącz na tym urządzeniu</button>`:st==='off'?`<button class="btn" onclick="pushOn()">Włącz powiadomienia</button>`:st==='ios-install'?`<button class="btn" onclick="installSheet(true)">Pokaż instrukcję</button>`:'';
   return pn('Powiadomienia na telefonie',`<div class="mb-3"><b>${msg[0]}</b>${msg[1]?`<div class="text-sm mu">${msg[1]}</div>`:''}</div><div class="flex flex-wrap gap-2">${btn}${!STANDALONE&&st!=='ios-install'?`<button class="gh" onclick="installSheet(true)">Jak dodać do ekranu głównego</button>`:''}</div>`,'','ps')
    +pn('Jakie powiadomienia chcę dostawać',PREFK.map(([k,l])=>`<label class="swr"><span>${l}</span><input type="checkbox" ${PREFS[k]===false?'':'checked'} onchange="prefSet('${k}',this.checked)"></label>`).join('')+``,'','')};
-const fatal=(t,m)=>{hideSplash();$('#main').innerHTML=`<div class="pn"><div class="pb"><h3 class="mh">${esc(t)}</h3><p>${esc(m)}</p><button class="btn mt-3" onclick="logout()">Wyloguj i wróć do logowania</button></div></div>`};
+const fatal=(t,m)=>{hideSplash();if(!navigator.onLine){try{offShow()}catch{}return}$('#main').innerHTML=`<div class="pn"><div class="pb"><h3 class="mh">${esc(t)}</h3><p>${esc(m)}</p><button class="btn mt-3" onclick="logout()">Wyloguj i wróć do logowania</button></div></div>`};
 const LGD='@minerva.local',lgE=m=>{const e=$('#lger');e.textContent=m||'';e.classList.toggle('show',!!m)},lgB=(i,on)=>{const b=$(i);b.disabled=on;b.classList.toggle('busy',on)};
 function lgChange(){$('#lgf1').classList.add('lg-h');$('#lgf2').classList.remove('lg-h');$('#lgh').textContent='Ustaw własne hasło';$('#lgsub').textContent='To Twoje pierwsze logowanie';lgE('')}
 function showLogin(mode){if(!STANDALONE){location.replace('https://dziennik-minerva.pages.dev/login/');return}try{hideSplash()}catch{}$('#lgv').classList.add('on');if(mode==='change')lgChange()}
@@ -967,10 +967,10 @@ async function render(silent){
     if(me.role==='parent'&&KIDS.length>1&&['gr','nt','at','pl'].includes(tab))kids=`<div class="pn pb flex items-center gap-3"><span class="lb" style="margin:0">Dziecko</span><div style="min-width:240px">${dd('kid',KIDS.map(i=>[i,nm(i)]),sid,{on:x=>{sid=x;rr()}})}</div></div>`;
     const h=await V[tab]();if(my!==rid)return;
     $('#main').innerHTML=kids+h;if(silent!==true)animIn();
-  }catch(e){if(my===rid)$('#main').innerHTML=`<div class="pn pb">Nie udało się wczytać danych. <button class="btn ml-3" onclick="render()">Spróbuj ponownie</button><p class="text-xs mu mt-2">${esc(e.message||e)}</p></div>`}
+  }catch(e){if(my!==rid)return;if(!navigator.onLine){try{offShow()}catch{}return}$('#main').innerHTML=`<div class="pn pb">Nie udało się wczytać danych. <button class="btn ml-3" onclick="render()">Spróbuj ponownie</button><p class="text-xs mu mt-2">${esc(e.message||e)}</p></div>`}
 }
 async function refresh(quiet){const i=$('#rfi');i&&i.firstElementChild?.classList.add('go');
-  try{await load();await calcDots();nav();if(detail)await openMsg(detail,true);else await render(true);if(quiet!==true)toast('Dane odświeżone','ok',1800)}catch(e){toast('Błąd odświeżania','bad')}
+  try{await load();await calcDots();nav();if(detail)await openMsg(detail,true);else await render(true);if(quiet!==true)toast('Dane odświeżone','ok',1800)}catch(e){if(!navigator.onLine){try{offShow()}catch{}}else toast('Błąd odświeżania','bad')}
   i&&i.firstElementChild?.classList.remove('go')}
 async function logout(){try{await pushOff(true)}catch{}await sb.auth.signOut();location.reload()}
 const reload=async()=>{await load();dirty=false;await render(true)};
@@ -1072,10 +1072,16 @@ V.msgOld=async()=>{
 const MK=/\n*⟦to:([^⟧]*)⟧\s*$/;
 const msgNorm=s=>String(s||'').replace(/^(\s*(re|odp)\s*:\s*)+/i,'').trim();
 let MLIST=[];
+async function fetchRC(ids){
+  if(!ids.length)return[];const out=[];
+  for(let i=0;i<ids.length;i+=40){const r=await sb.from('message_recipients').select('message_id,recipient_id,read_at').in('message_id',ids.slice(i,i+40));
+    if(r.error){console.warn('Odczyt odbiorców nie powiódł się:',r.error.message);continue}
+    out.push(...(r.data||[]))}
+  return out}
 async function msgLoad(){
   const [i,sn]=await Promise.all([sb.from('message_recipients').select('read_at,messages(*)').eq('recipient_id',me.id),sb.from('messages').select('*').eq('sender_id',me.id).order('created_at',{ascending:false}).limit(200)]);
   if(i.error)throw i.error;if(sn.error)throw sn.error;
-  const rc=sn.data.length?(await sb.from('message_recipients').select('message_id,recipient_id,read_at').in('message_id',sn.data.map(m=>m.id))).data||[]:[];
+  const rc=await fetchRC(sn.data.map(m=>m.id));
   const all=[];
   i.data.forEach(r=>{if(r.messages)all.push({...r.messages,mine:false,unread:!r.read_at})});
   sn.data.forEach(m=>{const o={...m,mine:true,unread:false,rq:rc.filter(x=>x.message_id===m.id)},k=all.findIndex(x=>x.id===m.id);if(k>=0)all[k]=o;else all.push(o)});
@@ -1092,7 +1098,7 @@ V.msg=async()=>{
   const rows=L.filter(m=>inb?!m.mine:m.mine);MIDS=inb?rows.map(m=>m.id):[];
   const allck=inb?ck('ms_all',false,''):'';if(inb)DD.ms_all={on:x=>{MIDS.forEach(i=>FV['ms_'+i]=x);$$('.mt td:first-child .ck').forEach(b=>b.classList.toggle('on',x))}};
   const tb=rows.length?`<div class="overflow-x-auto"><table class="mt"><thead><tr>${inb?`<th style="width:44px">${allck}</th>`:''}<th>${inb?'Nadawca':'Odbiorcy'}</th><th>Temat</th><th>${inb?'Otrzymano':'Wysłano'}</th><th>Przeczytano</th></tr></thead><tbody>${rows.map(m=>{const o=`onclick="openMsg('${m.id}')"`,b=m.unread?'font-bold':'';
-    const rd=m.mine&&m.rq&&m.rq.length?m.rq.filter(x=>x.read_at).length+'/'+m.rq.length:'';
+    const rd=m.mine?(m.to.length?(m.rq&&m.rq.length?m.rq.filter(x=>x.read_at).length+'/'+m.to.length:'<span class="mu" title="Nie udało się pobrać statusu odczytu">n.d.</span>'):''):'';
     return `<tr class="hv msg-row">${inb?`<td>${ck('ms_'+m.id,false,'')}</td>`:''}<td ${o} class="${b}">${esc(inb?snd(m):msgTo(m))}</td><td ${o} class="${b}">${m.unread?'<span class="tag r" style="padding:0 .4rem">Nowa</span> ':''}${m.recalled_at?'<i class="mu">(wycofana)</i> ':''}${esc(msgNorm(m.subject))}</td><td ${o} class="text-xs mu" style="white-space:nowrap">${fd(m.created_at)}</td><td ${o}>${inb?(!m.unread?ic('check','text-green-600'):''):`<span class="text-xs mu">${rd}</span>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="em">Brak wiadomości.</p>';
   const acts=(inb&&rows.length?`<button class="gh sm red" onclick="delSel()">${ic('trash')} Usuń zaznaczone</button>`:'')+(un&&inb?`<button class="gh sm" onclick="markAll()">Oznacz jako przeczytane</button>`:'');
   return `<div class="ms-top">${seg('mf',[['in','Odebrane'+(un?' ('+un+')':'')],['out','Wysłane']],f,k=>{mtab=k;rr()})}<button class="btn" onclick="mtab='new';rr()">${ic('edit')} Nowa wiadomość</button></div>`
@@ -1103,7 +1109,9 @@ async function openMsg(id,silent){
   if(m.unread)await sb.from('message_recipients').update({read_at:new Date().toISOString()}).eq('message_id',id).eq('recipient_id',me.id).is('read_at',null);
   detail=id;rid++;MLIST=L;dirty=false;
   const d=m.recalled_at?new Date(m.recalled_at):null;
-  const rec=m.mine&&m.rq&&m.rq.length?`<div class="mt-4"><div class="text-sm mu mb-1">Odbiorcy i godzina odczytu</div>`+tbl(['Odbiorca','Przeczytano'],m.rq.slice().sort((x,y)=>ln(x.recipient_id).localeCompare(ln(y.recipient_id),'pl')).map(r=>`<tr><td>${esc(nm(r.recipient_id))}</td><td>${r.read_at?ic('check','text-green-600')+' '+fd(r.read_at):'<span class="mu">nieprzeczytano</span>'}</td></tr>`))+'</div>':'';
+  const rqMap={};(m.rq||[]).forEach(r=>rqMap[r.recipient_id]=r.read_at);
+  const rqOk=m.rq&&m.rq.length>=m.to.length;
+  const rec=m.mine&&m.to.length?`<div class="mt-4"><div class="text-sm mu mb-1">Odbiorcy i godzina odczytu</div>`+tbl(['Odbiorca','Przeczytano'],m.to.slice().sort((x,y)=>ln(x).localeCompare(ln(y),'pl')).map(rid=>{const ra=rqMap[rid];return `<tr><td>${esc(nm(rid))}</td><td>${ra?ic('check','text-green-600')+' '+fd(ra):rqOk?'<span class="mu">nieprzeczytano</span>':'<span class="mu">status nieznany</span>'}</td></tr>`}))+'</div>':'';
   const meta=(l,v)=>`<div class="msg-mr"><span>${l}</span><b>${v}</b></div>`;
   $('#main').innerHTML=pn(esc(msgNorm(m.subject)),`<div class="msg-meta">${meta('Od',esc(m.mine&&!isAuto(m)?nm(me.id):snd(m)))}${meta('Do',esc(m.to.map(nm).join(', ')||'-'))}${meta('Data',fd(m.created_at))}</div>
    ${d?`<p class="mt-4 italic mu">Wiadomość wycofana przez nadawcę ${d.toLocaleDateString('pl-PL')} o ${d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}.</p>`:`<div class="msg-body">${fmt(m.text)}</div>`}
@@ -2128,22 +2136,22 @@ let lgR='staff',LGP=null;
 function devName(){const u=navigator.userAgent||'',b=/Edg\//.test(u)?'Edge':/OPR\/|Opera/.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Przeglądarka',
   o=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad|iPod/.test(u)?'iOS':/Mac OS X|Macintosh/.test(u)?'macOS':/Linux/.test(u)?'Linux':'nieznany system',
   t=/Mobi|Android|iPhone/.test(u)?'telefon':/iPad|Tablet/.test(u)?'tablet':'komputer';return b+' · '+o+' · '+t}
-function lgUnlock(){modal(`<div class="box"><h3 class="mh">${ic('key')} Szczegóły logowań</h3><p class="text-sm mu mb-3">Aby zobaczyć urządzenie i adres IP, podaj specjalne hasło.</p><label class="lb">Hasło</label><input type="password" id="lgpw" autocomplete="off"><div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="lgUnlockGo()">Odblokuj</button></div></div>`)}
 async function lgUnlockGo(){const pw=v('lgpw');if(!pw)return warn('Podaj hasło.');
   const r=await sb.rpc('get_login_details',{p_password:pw});if(r.error)return warn(/denied|haslo|password|invalid/i.test(r.error.message||'')?'Nieprawidłowe hasło.':r.error.message);
-  LGP=pw;const m={};(r.data||[]).forEach(x=>(m[x.user_id]??=[]).push(x));window.LGX=m;closeModal();toast('Odblokowano szczegóły');rr()}
+  LGP=pw;const m={};(r.data||[]).forEach(x=>(m[x.user_id]??=[]).push(x));window.LGX=m;closeModal();toast('Odblokowano');rr()}
 function lgLock(){LGP=null;window.LGX=null;rr()}
 AD.logins=async back=>{
+  if(!LGP)return pn('Logowania użytkowników',`<p class="text-sm mu mb-3">Ta sekcja jest chroniona hasłem. Podaj je, aby zobaczyć historię logowań, urządzenia i adresy IP.</p><label class="lb">Hasło</label><input type="password" id="lgpw" autocomplete="off" onkeydown="if(event.key==='Enter')lgUnlockGo()"><div class="mt-3"><button class="btn" onclick="lgUnlockGo()">${ic('key')} Odblokuj</button></div>`,back,'key');
   const {data,error}=await sb.from('login_log').select('user_id,logged_at').order('logged_at',{ascending:false}).limit(5000);
   if(error)return pn('Logowania',`<p class="em">${esc(error.message)}</p>`,back,'key');
   const by={};data.forEach(r=>(by[r.user_id]??=[]).push(r.logged_at));window.LGD=by;
   const us=Object.values(P).filter(p=>lgR==='staff'?['teacher','director'].includes(p.role):p.role===lgR).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')),lim=Date.now()-30*864e5;
   return pn('Logowania użytkowników',`<div class="mb-3">${seg('lgr',[['staff','Nauczyciele i dyrekcja'],['student','Uczniowie'],['parent','Rodzice']],lgR,k=>{lgR=k;rr()})}</div>`
-   +(window.LGX?`<div class="mb-3"><span class="tag g">Szczegóły odblokowane</span> <button class="gh" onclick="lgLock()">Zablokuj</button></div>`:`<div class="mb-3"><button class="gh" onclick="lgUnlock()">${ic('key')} Pokaż urządzenie i IP</button></div>`)
+   +`<div class="mb-3"><button class="gh" onclick="lgLock()">${ic('key')} Zablokuj sekcję</button></div>`
    +tbl(['Osoba','Ostatnie logowanie','Poprzednie logowanie','Logowań (30 dni)'],us.map(p=>{const a=by[p.id]||[];return `<tr class="hv" onclick="lgHist('${p.id}')"><td><b>${esc(ln(p.id))}</b></td><td>${a[0]?fd(a[0]):'<span class="mu">nigdy</span>'}</td><td>${a[1]?fd(a[1]):'<span class="mu">-</span>'}</td><td>${a.filter(x=>new Date(x).getTime()>lim).length}</td></tr>`}))
    +'',back,'key')};
-function lgHist(id){const a=(window.LGD?.[id]||[]).slice(0,40);
-  modal(`<div class="box"><h3 class="mh">${esc(nm(id))} - historia logowań</h3>${(window.LGX?(window.LGX[id]||[]).slice(0,40).map(x=>`<p class="text-sm py-1">${fd(x.logged_at)}<span class="text-xs mu"> · ${esc(x.device||'brak danych o urządzeniu')} · IP: ${esc(x.ip||'brak')}</span></p>`).join(''):a.map(x=>`<p class="text-sm py-1">${fd(x)}</p>`).join(''))||'<p class="mu">Brak logowań.</p>'}<div class="flex justify-end mt-3"><button class="btn" onclick="closeModal()">Zamknij</button></div></div>`)}
+function lgHist(id){const a=(window.LGX?.[id]||window.LGD?.[id]||[]).slice(0,40);
+  modal(`<div class="box"><h3 class="mh">${esc(nm(id))} - historia logowań</h3>${a.map(x=>typeof x==='object'?`<p class="text-sm py-1">${fd(x.logged_at)}<span class="text-xs mu"> · ${esc(x.device||'brak danych o urządzeniu')} · IP: ${esc(x.ip||'brak')}</span></p>`:`<p class="text-sm py-1">${fd(x)}</p>`).join('')||'<p class="mu">Brak logowań.</p>'}<div class="flex justify-end mt-3"><button class="btn" onclick="closeModal()">Zamknij</button></div></div>`)}
 const _nav=nav;
 nav=function(){_nav();if(!(dir()||isHome()))return;
   const it=`<button class="nv ${tab==='tr'?'on':''}" onclick="go('tr')">${ic('tr')}<span>Wycieczki</span></button>`;
