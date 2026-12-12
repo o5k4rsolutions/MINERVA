@@ -693,6 +693,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #splash .ver{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));color:#ffffffa0;font-size:.75rem}
 @media(max-width:767px){input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important}img{max-width:100%}#toasts{left:12px;max-width:none}}
 </style>
+<style>
+.mtg{border:1px solid var(--ln);border-radius:10px;margin-bottom:.5rem;background:#fff}.mtg>summary{padding:.6rem .8rem;cursor:pointer}.mti{padding:.6rem .8rem .3rem;border-top:1px solid var(--ln)}
+.mtg .mtg{margin:.4rem 0;background:#f8fafd}.mtk.cv{border-style:dashed}.mtsel{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:.5rem .8rem;margin:.5rem 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.bhs{width:100%;min-width:140px}.bhs.sug{background:#fff7e0;border-color:var(--am);font-style:italic}.bhhint{font-size:.8rem;color:var(--mu)}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -706,7 +711,7 @@ window.offTry=function(){if(navigator.onLine)location.reload();else{o.classList.
 window.offShow=function(){o.classList.add('on')};
 })();
 </script>
-<div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.4</div></div>
+<div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.6</div></div>
 <script>document.getElementById('splash').classList.add('on')</script>
 <div class="md:flex min-h-screen">
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
@@ -951,7 +956,7 @@ function nav(){document.body.classList.toggle('ish',tab==='home');
   const tot=Object.values(dots).reduce((a,b)=>a+(b||0),0);document.title=(tot?`(${tot}) `:'')+'Dziennik - Minerva';try{if(navigator.setAppBadge){tot?navigator.setAppBadge(tot):navigator.clearAppBadge()}navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'badge',n:tot})}catch{}
   const t=[['home','Start',''],['gr','Oceny','Dziennik'],['at','Frekwencja','Dziennik'],['pl','Plan lekcji','Dziennik'],['nt','Uwagi i pochwały','Dziennik']];
   if(me.role==='parent'||(staff()&&(dir()||isHome())))t.push(['js','Usprawiedliwienia','Dziennik']);
-  if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['pr','Wydruki','Dziennik']);
+  if(staff()&&(dir()||isHome()))t.push(['bh','Zachowanie','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['cl','Moja klasa','Dziennik']);if(staff()&&(dir()||isHome()))t.push(['pr','Wydruki','Dziennik']);
   t.push(['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja']);if(dir())t.push(['ad','Administracja','Szkoła']);if(STANDALONE)t.push(['ps','Powiadomienia','Konto']);
   const item=([k,l])=>`<button class="nv ${k===tab?'on':''}" onclick="go('${k}')">${ic(k)}<span>${l}</span>${dots[k]?`<em>${dots[k]>99?'99+':dots[k]}</em>`:''}</button>`;
   let pg='';const hd=t.map(x=>{const lb=x[2]!==pg&&x[2]?`<div class="ng">${x[2]}</div>`:'';pg=x[2];return lb+item(x)}).join('');
@@ -1225,7 +1230,7 @@ V.nt=async()=>{
     const {data,error}=await sb.from('notes').select('*').eq('student_id',sid).order('created_at',{ascending:false});if(error)throw error;
     const rows=data.filter(n=>ntF==='all'||n.kind===ntF);
     return pn('Uwagi i pochwały',`<div class="mb-3">${seg('nf',[['all','Wszystkie'],['remark','Uwagi'],['praise','Pochwały']],ntF,k=>{ntF=k;rr()})}</div>`+(rows.length?tbl(['Data','Rodzaj','Treść','Autor'],rows.map(n=>`<tr><td style="white-space:nowrap">${fd(n.created_at)}</td><td>${noteTag(n)}</td><td>${esc(n.body)}</td><td>${esc(nm(n.author_id))}</td></tr>`)):'<p class="em">Brak wpisów.</p>'),'','nt')}
-  const cs=dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id||T.some(t=>t.teacher_id===me.id&&t.class_id===c.id));
+  const cs=C.slice().sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
   if(!cs.length)return pn('Uwagi i pochwały','<p class="em">Nie masz przypisanych klas.</p>');
   if(!ntC||!cs.some(c=>c.id===ntC))return pn('Wybierz klasę',`<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${cs.map(c=>`<button class="tile" onclick="ntC='${c.id}';ntM='list';rr()"><b>Klasa ${esc(c.name)}</b><span>${classStudents(c.id).length} uczniów</span></button>`).join('')}</div>`,'','nt');
   const c=C.find(x=>x.id===ntC),sts=classStudents(ntC),ids=sts.map(p=>p.id);
@@ -2395,5 +2400,86 @@ moreSheet=function(){
  addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('show')&&!m.querySelector('#my'))closeModal()});
 })();
 </script>
+<script>
+/* === Wiadomości: kategorie > podkategorie > osoby === */
+const mtKeys=()=>new Set(FV.to||[]);
+const mtCls=p=>p.role==='student'?[ST[p.id]?.class_id]:p.role==='parent'?PC.filter(r=>r.parent_id===p.id).map(r=>ST[r.student_id]?.class_id):[];
+const mtHr=()=>C.filter(c=>c.homeroom_teacher_id&&c.homeroom_teacher_id!==me.id).map(c=>'p:'+c.homeroom_teacher_id);
+function msgTog(k){const a=FV.to=FV.to||[];if(k==='hr'){const h=mtHr(),all=h.every(x=>a.includes(x));h.forEach(x=>{const i=a.indexOf(x);if(all){i>=0&&a.splice(i,1)}else if(i<0)a.push(x)})}
+ else{const i=a.indexOf(k);i<0?a.push(k):a.splice(i,1)}dirty=true;msgPaint()}
+function msgCount(){const s=mtKeys(),r=new Set();s.forEach(k=>{if(k.startsWith('p:'))return r.add(k.slice(2));const[a,b,c]=k.split(':');Object.values(P).forEach(p=>{if(p.id===me.id)return;if(a==='role'&&p.role===b)r.add(p.id);if(a==='class'&&p.role===c&&inClass(p.id,b))r.add(p.id)})});return r.size}
+function msgPaint(){const s=mtKeys(),h=mtHr();$$('.mtk').forEach(b=>{const k=b.dataset.k;let on=false,cv=false;
+  if(k==='hr')on=h.length>0&&h.every(x=>s.has(x));else{on=s.has(k);if(!on&&k.startsWith('p:')){const p=P[k.slice(2)];if(p){cv=s.has('role:'+p.role)||mtCls(p).some(c=>s.has('class:'+c+':'+p.role));}}}
+  b.classList.toggle('on',on||cv);b.classList.toggle('cv',cv&&!on)});
+ const n=msgCount(),e=$('#mtn');if(e)e.textContent=n?'Wybrano odbiorców: '+n:'Nie wybrano odbiorców'}
+function msgFind(q){q=q.toLowerCase();$$('.mtk').forEach(b=>b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none');$$('.mtg').forEach(d=>{if(q){const any=[...d.querySelectorAll('.mtk')].some(b=>b.style.display!=='none');d.style.display=any?'':'none';d.open=any}else{d.style.display='';d.open=false}})}
+function compose(){
+  const p0=pre;pre={};FV.to=p0.to?['p:'+p0.to]:[];
+  const stf=staff(),ppl=Object.values(P).filter(p=>p.id!==me.id),by=r=>ppl.filter(p=>p.role===r).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl'));
+  const row=(k,l,sub)=>`<button type="button" class="ck mtk" data-k="${k}" onclick="msgTog('${k}')"><i>${ic('check')}</i>${l}${sub?` <span class="mu text-xs">${esc(sub)}</span>`:''}</button>`;
+  const grp=(t,n,inner,cls='')=>`<details class="mtg ${cls}"><summary><b>${t}</b> <span class="mu text-xs">${n}</span></summary><div class="mti">${inner}</div></details>`;
+  const pr=(p,sub)=>row('p:'+p.id,esc(ln(p.id)),sub);
+  const cls=C.slice().sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
+  let h='';
+  h+=grp('Dyrekcja',by('director').length,row('role:director','Cała dyrekcja')+by('director').map(p=>pr(p)).join(''));
+  h+=grp('Nauczyciele',by('teacher').length,row('role:teacher','Wszyscy nauczyciele')+by('teacher').map(p=>pr(p,C.filter(c=>c.homeroom_teacher_id===p.id).map(c=>'wych. '+c.name).join(', '))).join(''));
+  h+=grp('Wychowawcy',mtHr().length,row('hr','Wszyscy wychowawcy')+cls.filter(c=>c.homeroom_teacher_id&&c.homeroom_teacher_id!==me.id).map(c=>row('p:'+c.homeroom_teacher_id,esc(ln(c.homeroom_teacher_id)),'klasa '+c.name)).join(''));
+  if(stf){
+    h+=grp('Uczniowie',by('student').length,row('role:student','Wszyscy uczniowie')+cls.map(c=>{const l=classStudents(c.id).filter(p=>p.id!==me.id);return grp('Klasa '+esc(c.name),l.length,row(`class:${c.id}:student`,'Cała klasa '+esc(c.name))+l.map(p=>pr(p)).join(''))}).join(''));
+    h+=grp('Rodzice',by('parent').length,row('role:parent','Wszyscy rodzice')+cls.map(c=>{const l=by('parent').filter(p=>inClass(p.id,c.id));return grp('Klasa '+esc(c.name),l.length,row(`class:${c.id}:parent`,'Rodzice całej klasy '+esc(c.name))+l.map(p=>pr(p,'rodzic: '+PC.filter(r=>r.parent_id===p.id&&ST[r.student_id]?.class_id===c.id).map(r=>nm(r.student_id)).join(', '))).join(''))}).join(''))}
+  setTimeout(msgPaint,0);
+  return pn('Nowa wiadomość',`<label class="lb">Do kogo</label><input type="text" placeholder="Szukaj osoby lub klasy…" oninput="msgFind(this.value)" class="mb-2">
+   <div class="mtsel"><span id="mtn" class="text-sm font-semibold"></span><button type="button" class="gh sm" onclick="FV.to=[];msgPaint()">Wyczyść</button></div>${h}
+   <div class="mt-2"><span class="lb">Wyślij kopię do:</span>${ck('cc_dir',false,'Dyrekcji')}${ck('cc_home',false,'Wychowawcy')}</div>
+   <label class="lb mt-3">Temat</label><input type="text" id="sub" value="${esc(p0.subject||'')}"><label class="lb mt-3">Treść</label>${tbar('body')}<textarea id="body" rows="9">${esc(p0.body||'')}</textarea><button class="btn mt-3" onclick="sendMsg()">Wyślij wiadomość</button>`,'','edit')}
+
+/* === Zachowanie: ocena proponowana i ocena (wychowawca), propozycja systemu === */
+ICO.bh=ICO.gr;
+const BH=['wzorowe','bardzo dobre','dobre','poprawne','nieodpowiednie','naganne'];
+let bhC='',bhT='1',BHX={};
+const bhPer=d=>{const m=new Date(d).getMonth()+1;return m>=8||m===1?'1':'2'};
+function bhSug(n,a,per){const f=x=>per==='y'||bhPer(x.date||x.created_at)===per,
+ pr=n.filter(x=>x.kind==='praise'&&f(x)).length,rm=n.filter(x=>x.kind==='remark'&&f(x)).length,ab=a.filter(x=>x.status==='absent'&&f(x)).length,lt=a.filter(x=>x.status==='late'&&f(x)).length,
+ pts=100+5*pr-8*rm-2*ab-lt;return{g:BH[pts>=140?0:pts>=120?1:pts>=90?2:pts>=65?3:pts>=40?4:5],pr,rm,ab,lt,pts}}
+const bhOpt=(sel,sug)=>`<option value="">-</option>`+BH.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
+V.bh=async()=>{
+  const cs=(dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id)).slice().sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
+  if(!cs.length)return pn('Zachowanie','<p class="em">Oceny z zachowania wystawiają wychowawcy klas.</p>','','bh');
+  if(!bhC||!cs.some(c=>c.id===bhC))bhC=cs[0].id;
+  const sts=classStudents(bhC),ids=sts.map(p=>p.id);
+  const [n,a,b]=ids.length?await Promise.all([sb.from('notes').select('*').in('student_id',ids),sb.from('attendance').select('*').in('student_id',ids).neq('status','present'),sb.from('behavior_grades').select('*').in('student_id',ids)]):[{data:[]},{data:[]},{data:[]}];
+  if(b.error)return pn('Zachowanie',`<p class="em">Brak tabeli <b>behavior_grades</b>. Uruchom w Supabase (SQL Editor):</p><pre class="text-xs" style="white-space:pre-wrap;background:#f4f6fb;padding:.7rem;border-radius:8px">${esc(BHSQL)}</pre>`,'','bh');
+  BHX={};b.data.forEach(x=>BHX[x.student_id+'|'+x.term+'|'+x.kind]=x.value);
+  const head=`<div class="flex flex-wrap items-end gap-3 mb-3 np">${cs.length>1?`<select class="inp" style="width:auto" onchange="bhC=this.value;rr()">${cs.map(c=>`<option value="${c.id}" ${c.id===bhC?'selected':''}>Klasa ${esc(c.name)}</option>`).join('')}</select>`:`<b>Klasa ${esc(cn(bhC))}</b>`}${seg('bt',[['1','Półrocze I'],['2','Półrocze II'],['y','Rok']],bhT,k=>{bhT=k;rr()})}</div>
+   <p class="bhhint mb-3">Propozycja systemu: 100 pkt + 5 za pochwałę − 8 za uwagę − 2 za nieusprawiedliwioną nieobecność − 1 za spóźnienie (wzorowe ≥140, bardzo dobre ≥120, dobre ≥90, poprawne ≥65, nieodpowiednie ≥40). Pola podświetlone na żółto to propozycje systemu - zmień je dowolnie i zapisz.</p>`;
+  const rows=sts.map((p,i)=>{const sg=bhSug(n.data.filter(x=>x.student_id===p.id),a.data.filter(x=>x.student_id===p.id),bhT),
+   cell=k=>{const sv=BHX[p.id+'|'+bhT+'|'+k];return `<select class="inp bhs ${sv?'':'sug'}" id="bh_${k}_${p.id}" onchange="this.classList.remove('sug')">${bhOpt(sv||sg.g)}</select>`};
+   return `<tr><td class="mu">${i+1}</td><td style="white-space:nowrap"><b>${esc(ln(p.id))}</b></td><td>${sg.rm}</td><td>${sg.pr}</td><td>${sg.ab}</td><td>${sg.lt}</td><td><span class="tag g">${sg.g}</span> <span class="mu text-xs">${sg.pts} pkt</span></td><td>${cell('proposed')}</td><td>${cell('final')}</td></tr>`}).join('');
+  return pn('Zachowanie - klasa '+esc(cn(bhC)),head+tbl(['Nr','Uczeń','Uwagi','Pochwały','Nieusp.','Spóźn.','System','Proponowana','Ocena'],[rows]),`<button class="btn sm" onclick="bhSave()">Zapisz oceny z zachowania</button>`,'bh')};
+async function bhSave(){const up=[],del=[];classStudents(bhC).forEach(p=>['proposed','final'].forEach(k=>{const val=$('#bh_'+k+'_'+p.id)?.value,key={student_id:p.id,term:bhT,kind:k};
+   if(val)up.push({...key,value:val,author_id:me.id,updated_at:new Date().toISOString()});else if(BHX[p.id+'|'+bhT+'|'+k])del.push(key)}));
+  const r=[];if(up.length)r.push(sb.from('behavior_grades').upsert(up,{onConflict:'student_id,term,kind'}));del.forEach(k=>r.push(sb.from('behavior_grades').delete().match(k)));
+  const e=(await Promise.all(r)).find(x=>x.error);if(e)return warn(e.error.message);toast('Zapisano oceny z zachowania');rr()}
+const BHSQL=`create table if not exists public.behavior_grades(
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  term text not null check (term in ('1','2','y')),
+  kind text not null check (kind in ('proposed','final')),
+  value text not null,
+  author_id uuid references public.profiles(id),
+  updated_at timestamptz default now(),
+  primary key(student_id,term,kind));
+alter table public.behavior_grades enable row level security;
+create policy bh_read on public.behavior_grades for select using (
+  auth.uid()=student_id or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('teacher','director'))
+  or exists(select 1 from public.parent_children r where r.parent_id=auth.uid() and r.student_id=behavior_grades.student_id));
+create policy bh_write on public.behavior_grades for all using (
+  exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('teacher','director')))
+  with check (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('teacher','director')));`;
+/* uczeń / rodzic widzi zachowanie pod ocenami */
+const _grB=V.gr;V.gr=async()=>{const h=await _grB();if(staff()||!sid)return h;
+  try{const r=await sb.from('behavior_grades').select('*').eq('student_id',sid);if(r.error||!r.data.length)return h;const g=(t,k)=>r.data.find(x=>x.term===t&&x.kind===k)?.value||'-';
+   return h+pn('Zachowanie',tbl(['Okres','Proponowana','Ocena'],[['1','Półrocze I'],['2','Półrocze II'],['y','Rok']].map(([t,l])=>`<tr><td>${l}</td><td>${g(t,'proposed')}</td><td><b>${g(t,'final')}</b></td></tr>`)),'','gr')}catch(e){return h}};
+</script>
+
 </body>
 </html>
