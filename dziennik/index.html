@@ -1326,7 +1326,8 @@ V.at=async()=>{
   const head=`<tr><th>Nr</th><th>Uczeń</th>${cols.map(c=>c.my?`<th class="myc"${c.tt?` title="${esc(c.tt)}"`:''}>${hv?`${curD.slice(8)}.${curD.slice(5,7)}<small>lekcja ${curL} (ta)</small>`:curL}</th>`:c.l?`<th class="hc" title="${ts.some(x=>x.id===c.l.s)?'Otwórz tę lekcję do edycji':esc(sn(T.find(x=>String(x.id)===String(c.l.s))?.subject_id))}" ${ts.some(x=>x.id===c.l.s)?`onclick="atOpen('${c.l.d}',${c.l.n},'${c.l.s}')"`:'style="cursor:default"'}>${c.hd}<small>${c.sub}</small></th>`:`<th title="${esc(c.title)}" style="cursor:help">${c.hd}${c.sub?`<small>${c.sub}</small>`:''}</th>`).join('')}${hv?'<th>Frekw.</th>':''}</tr>`;
   const body=sts.map((p,i)=>{const st=stat(p);return `<tr><td class="mu">${i+1}</td><td style="white-space:nowrap"><b>${esc(ln(p.id))}</b></td>${cols.map(c=>{if(c.my)return `<td class="myc"><button class="ae ac ${ATT[p.id]}" id="ae_${p.id}"${ATTLOCK[p.id]?' style="opacity:.65;cursor:not-allowed" title="Usprawiedliwione - zmienia tylko wychowawca"':''} onclick="attSet('${p.id}')">${SYM[ATT[p.id]]}</button></td>`;const s=c.get(p);return `<td><span class="ac ${s||'none'}">${s?SYM[s]:'·'}</span></td>`}).join('')}${hv?`<td title="${st.tot-st.ok} nieobecności z ${st.tot} lekcji"><b>${st.tot?Math.round(st.ok/st.tot*100)+'%':'-'}</b></td>`:''}</tr>`}).join('');
   const foot=['Obecnych','Nieobecnych'].map((l,k)=>`<tr><td></td><td style="text-align:left">${l}</td>${cols.map(c=>c.my?`<td class="myc" id="${k?'cnt_a':'cnt_p'}">${k?sts.length-ip:ip}</td>`:`<td>${cnt(c,k)}</td>`).join('')}${hv?'<td></td>':''}</tr>`).join('');
-  TBX=await tbCtx(t);
+  const effSubj=plA.find(e=>e.teaching_id===curT&&e.lesson_no===curL)?.subj||t.subject_id;
+  TBX=await tbCtx(t,effSubj);
   const tpS=TP[curT+'|'+curL]||'';TPID=TPI[curT+'|'+curL]||null;let tpV=tpS,tpAuto=false;
   if(TBX&&!tpS&&TBX.next){tpV=TBX.next.title;TPID=TBX.next.id;tpAuto=true}
   const tbn=TBX?(()=>{const n=TBX.D.topics.length,u=TBX.used.size,pc=n?Math.min(100,Math.round(u/n*100)):0;return `<div class="tbx"><div class="tbx-h"><b>${esc(TBX.book.name)}</b>${TBX.book.publisher?`<span>${esc(TBX.book.publisher)}</span>`:''}</div><div class="tbx-p"><i style="width:${pc}%"></i></div><small>Zrealizowano ${u} z ${n} tematów${TBX.last?' · ostatni: '+esc(TBX.last.title):''}</small><div class="flex flex-wrap gap-2 mt-3"><button type="button" class="btn sm" onclick="tbPick()">${ic('book')} Wybierz z podręcznika</button><button type="button" class="gh sm" onclick="tbOwn()">${ic('edit')} Własny temat</button>${TBX.done?'<span class="bd g">Podręcznik zrealizowany</span>':''}</div></div>`})():'';
@@ -1336,12 +1337,12 @@ V.at=async()=>{
   const ctl=`<div class="mt-4 flex flex-wrap items-center gap-2"><span class="lb" style="margin:0">Klikanie w żółtą kolumnę:</span>${seg('brush',[['cycle','Kolejno'],['present','● obecny'],['absent','- nieobecny'],['late','s spóźniony'],['excused','u usprawiedliwiony']],FV.brush||'cycle',()=>{})}</div><div class="flex flex-wrap items-center gap-2 mt-3"><button class="btn" onclick="saveAtt()">Zapisz</button>${NEXTL?'<button class="btn am" onclick="saveAtt(1)">Zapisz i następna lekcja</button>':''}<button class="gh" onclick="attAll()">Wszyscy obecni</button><button class="gh" onclick="copyPrev()">Kopiuj z poprzedniej</button><span id="attd" class="tag y" style="display:none">niezapisane zmiany</span></div>${hv?'':''}`;
   setTimeout(applyCF,0);
   if(isM()){
-    const sj=esc(sn(plA.find(e=>e.teaching_id===curT&&e.lesson_no===curL)?.subj||t.subject_id)),ipm=sts.filter(p=>ATT[p.id]==='present'||ATT[p.id]==='late').length;
+    const sj=esc(sn(effSubj)),ipm=sts.filter(p=>ATT[p.id]==='present'||ATT[p.id]==='late').length;
     const rowsM=sts.map((p,i)=>{const st=stat(p);return `<div class="arw"><span class="arn">${i+1}</span><div class="arm"><b>${esc(ln(p.id))}</b>${st.tot?`<small>${hist.slice(-6).map(l=>`<i class="hdt ${hm[p.id+'|'+l.d+'|'+l.n]||'none'}"></i>`).join('')} ${Math.round(st.ok/st.tot*100)}%</small>`:''}</div><button type="button" class="ae ac ${ATT[p.id]}" id="ae_${p.id}"${ATTLOCK[p.id]?' style="opacity:.65"':''} onclick="attSet('${p.id}')">${SYM[ATT[p.id]]}</button></div>`}).join('');
     const bodyM=sts.length?`<div class="flex gap-2 flex-wrap mb-3"><button class="gh sm" onclick="attAll()">Wszyscy obecni</button><button class="gh sm" onclick="copyPrev()">Kopiuj z poprzedniej</button></div><div class="text-xs mu mb-1">Po dotknięciu statusu ustaw:</div>${seg('brush',[['cycle','Kolejno'],['present','Obecny'],['absent','Nieobecny'],['late','Spóźniony'],['excused','Usprawiedl.']],FV.brush||'cycle',()=>{})}<div class="mt-2">${rowsM}</div>`:'<p class="em">W tej klasie nie ma jeszcze uczniów.</p>';
     return noph(top)+leftM+noph(tpn)+pn(`Klasa ${esc(cn(t.class_id))} · ${sj} · lekcja ${curL}`,bodyM,'','at')
      +(sts.length?`<div class="abar"><div class="abc"><span id="attd" class="tag y" style="display:none">niezapisane</span><div><b id="cnt_p">${ipm}</b> obecnych · <b id="cnt_a">${sts.length-ipm}</b> nieobecnych</div></div>${NEXTL?'<button class="btn am" onclick="saveAtt(1)">Zapisz i dalej</button>':''}<button class="btn" onclick="saveAtt()">Zapisz</button></div>`:'')}
-  const mainPn=pn(`Klasa ${esc(cn(t.class_id))} · ${esc(sn(plA.find(e=>e.teaching_id===curT&&e.lesson_no===curL)?.subj||t.subject_id))} · lekcja ${curL}`,(sts.length?(hv&&!hist.length?'<p class="text-sm mu mb-3">Brak wcześniejszych wpisów frekwencji dla tej klasy i przedmiotu.</p>':'')+`<div class="overflow-x-auto att"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`+ctl:'<p class="em">W tej klasie nie ma jeszcze uczniów.</p>'),'','at');
+  const mainPn=pn(`Klasa ${esc(cn(t.class_id))} · ${esc(sn(effSubj))} · lekcja ${curL}`,(sts.length?(hv&&!hist.length?'<p class="text-sm mu mb-3">Brak wcześniejszych wpisów frekwencji dla tej klasy i przedmiotu.</p>':'')+`<div class="overflow-x-auto att"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`+ctl:'<p class="em">W tej klasie nie ma jeszcze uczniów.</p>'),'','at');
   return top+`<div class="grid md:grid-cols-[280px_1fr] gap-4 items-start">${left}<div>${tpn}${mainPn}</div></div>`;
 };
 let NEXTL=null,TP={},TPERR=false,TPI={},TBX=null;
@@ -1531,14 +1532,14 @@ V.ad=async()=>{
 };
 const AD={};
 const pageN=async(mk,max)=>{let all=[];for(let i=0;i<max;i++){const r=await mk().range(i*1000,i*1000+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break}return all};
-const tbFor=t=>TBA.find(a=>String(a.class_id)===String(t.class_id)&&String(a.subject_id)===String(t.subject_id));
+const tbFor=(t,sj)=>TBA.find(a=>String(a.class_id)===String(t.class_id)&&String(a.subject_id)===String(sj||t.subject_id));
 async function tbTopics(bid){if(TBT[bid])return TBT[bid];
   const [u,tp]=await Promise.all([pageAll(()=>sb.from('textbook_units').select('*').eq('textbook_id',bid).order('position')),pageAll(()=>sb.from('textbook_topics').select('*').eq('textbook_id',bid).order('position'))]);
   return TBT[bid]={units:u,topics:tp}}
-async function tbCtx(t){
-  try{const as=tbFor(t);if(!as)return null;const bk=TB.find(b=>String(b.id)===String(as.textbook_id));if(!bk)return null;
+async function tbCtx(t,sj){
+  try{const as=tbFor(t,sj);if(!as)return null;const bk=TB.find(b=>String(b.id)===String(as.textbook_id));if(!bk)return null;
     const D=await tbTopics(bk.id);if(!D.topics.length)return null;
-    const tids=T.filter(x=>String(x.class_id)===String(t.class_id)&&String(x.subject_id)===String(t.subject_id)).map(x=>x.id);
+    const tids=T.filter(x=>String(x.class_id)===String(t.class_id)&&String(x.subject_id)===String(sj||t.subject_id)).map(x=>x.id);
     const u=tids.length?await pageAll(()=>sb.from('lesson_topics').select('teaching_id,date,lesson_no,textbook_topic_id').in('teaching_id',tids).not('textbook_topic_id','is',null).order('date').order('lesson_no').order('teaching_id')):[];
     const pos={};D.topics.forEach(x=>pos[x.id]=x.position);
     const used=new Set(u.map(x=>x.textbook_topic_id).filter(id=>pos[id]!=null));
@@ -2163,19 +2164,38 @@ nav=function(){_nav();if(!(dir()||isHome()))return;
   $$('#nav .ng').find(e=>e.textContent==='Komunikacja')?.insertAdjacentHTML('beforebegin',it);
   (isM()?[]:$$('#mnav .nv')).find(b=>/go\('msg'\)/.test(b.getAttribute('onclick')||''))?.insertAdjacentHTML('beforebegin',it);
   if(tab==='tr')$('#ptitle').textContent='Wycieczki'};
+let TRIPS=[];
 V.tr=async()=>{
   if(!(dir()||isHome()))return pn('Wycieczki','<p class="em">Brak dostępu.</p>');
   const cs=dir()?C:C.filter(c=>c.homeroom_teacher_id===me.id),L=LNS().map(n=>[n,'Lekcja '+n]);
+  const tch=Object.values(P).filter(p=>['teacher','director'].includes(p.role)).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')).map(p=>[p.id,ln(p.id)]);
   const {data,error}=await sb.from('trips').select('*').gte('date_to',isoL(addD(new Date(),-30))).order('date_from');if(error)throw error;
+  TRIPS=data;
   const mineC=id=>cs.some(c=>c.id===id);
   return pn('Nowa wycieczka',`
    <div class="grid md:grid-cols-3 gap-3"><div><label class="lb">Klasa</label>${dd('trc',cs.map(c=>[c.id,'Klasa '+c.name]),cs[0]?.id||'')}</div><div><label class="lb">Od dnia</label>${dp('trf',isoL(new Date()))}</div><div><label class="lb">Do dnia (puste = jeden dzień)</label>${dp('trd','')}</div>
    <div><label class="lb">Odwołaj od lekcji</label>${dd('trl1',L,LNS()[0])}</div><div><label class="lb">Do lekcji</label>${dd('trl2',L,LNS().slice(-1)[0])}</div><div><label class="lb">Cel / nazwa</label><input type="text" id="trt" placeholder="np. Wycieczka do Krakowa"></div></div>
+   <label class="lb mt-3">Opiekun wycieczki (opcjonalnie)</label><p class="text-xs mu mb-1">Jeśli nauczyciel jedzie na wycieczkę, automatycznie zgłosimy jego nieobecność na ten dzień (dzień/dni), aby dyrekcja mogła przydzielić zastępstwa na jego pozostałych lekcjach.</p>${dd('tro',[['','Brak - lekcje tylko tej klasy'],...tch],'')}
    <label class="lb mt-3">Notatka (opcjonalnie)</label><input type="text" id="trn" style="max-width:480px"><div><button class="btn mt-3" onclick="saveTrip()">Dodaj wycieczkę i odwołaj lekcje</button></div>`,'','tr')
   +pn('Wycieczki (od 30 dni wstecz)',data.length?tbl(['Klasa','Cel','Termin','Lekcje','Odwołane lekcje',''],data.map(t=>`<tr><td>${esc(cn(t.class_id))}</td><td><b>${esc(t.title)}</b>${t.note?`<div class="text-xs mu">${esc(t.note)}</div>`:''}</td><td>${fdl(t.date_from)}${t.date_to!==t.date_from?' - '+fdl(t.date_to):''}</td><td>${t.lesson_from}-${t.lesson_to}</td><td>${CH.filter(k=>k.trip_id===t.id).length}</td><td>${mineC(t.class_id)?`<button class="gh sm red" onclick="delTrip('${t.id}')">${ic('trash')}</button>`:''}</td></tr>`)):'<p class="em">Brak wycieczek.</p>','','tr')};
-function saveTrip(){const f=FV.trf,d=FV.trd||f;if(!FV.trc||!f||!v('trt').trim())return warn('Wybierz klasę, datę i wpisz cel wycieczki.');if(d<f)return warn('Data końcowa jest przed początkową.');if(+FV.trl2<+FV.trl1)return warn('Zakres lekcji jest błędny.');
-  act(sb.rpc('create_trip',{p_class:FV.trc,p_title:v('trt').trim(),p_from:f,p_to:d,p_l1:+FV.trl1,p_l2:+FV.trl2,p_note:v('trn').trim()||null}),reload,'Dodano wycieczkę, lekcje odwołane')}
-const delTrip=async id=>await ask('Usunąć wycieczkę? Odwołane z jej powodu lekcje zostaną przywrócone w planie.','Usuń')&&act(sb.rpc('delete_trip',{p_id:id}),reload,'Wycieczka usunięta');
+const TRM='\u2063TR:',TRM2='\u2063';
+async function saveTrip(){const f=FV.trf,d=FV.trd||f;if(!FV.trc||!f||!v('trt').trim())return warn('Wybierz klasę, datę i wpisz cel wycieczki.');if(d<f)return warn('Data końcowa jest przed początkową.');if(+FV.trl2<+FV.trl1)return warn('Zakres lekcji jest błędny.');
+  const title=v('trt').trim(),escortId=FV.tro||'';
+  const r=await sb.rpc('create_trip',{p_class:FV.trc,p_title:title,p_from:f,p_to:d,p_l1:+FV.trl1,p_l2:+FV.trl2,p_note:v('trn').trim()||null});
+  if(r.error)return warn(r.error.message);
+  if(escortId){
+    const tripId=r.data?.id||r.data;
+    const r2=await sb.from('teacher_absences').insert({school_id:me.school_id,teacher_id:escortId,date:f,date_to:d,lesson_from:LNS()[0],lesson_to:LNS().slice(-1)[0],reason:'Wycieczka: '+title+(tripId?TRM+tripId+TRM2:''),created_by:me.id});
+    if(r2.error)warn('Wycieczkę dodano, ale nie udało się zgłosić nieobecności opiekuna: '+r2.error.message);
+    else toast('Dodano wycieczkę i zgłoszono nieobecność opiekuna - przydziel zastępstwa w „Nieobecności nauczycieli”.',undefined,4500)}
+  else toast('Dodano wycieczkę, lekcje odwołane');
+  await reload()}
+async function delTrip(id){if(!await ask('Usunąć wycieczkę? Odwołane z jej powodu lekcje zostaną przywrócone w planie.','Usuń'))return;
+  const trip=TRIPS.find(x=>x.id===id);
+  const r=await sb.rpc('delete_trip',{p_id:id});if(r.error)return warn(r.error.message);
+  if(trip){const ar=await sb.from('teacher_absences').select('*').gte('date_to',trip.date_from).lte('date',trip.date_to).ilike('reason','%'+TRM+id+TRM2+'%');
+    if(!ar.error)for(const row of ar.data||[]){await revertAbsenceChanges(row);await sb.from('teacher_absences').delete().eq('id',row.id)}}
+  toast('Wycieczka usunięta');await reload()}
 function chEdit(id){const k=CH.find(x=>x.id===id);if(!k)return;
  const t=T.find(x=>x.id===k.teaching_id),hrs=(BELLS[k.lesson_no-1]||[]).join(' - '),mv=k.kind==='moved_out',to=mv?CH.find(x=>x.grp===k.grp&&x.kind==='moved_in'):null,
   tch=Object.values(P).filter(p=>['teacher','director'].includes(p.role)).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')).map(p=>[p.id,ln(p.id)]),kd=KL[k.kind]||['-',''],isSub=k.kind==='substitution';
@@ -2274,11 +2294,12 @@ const tchAt=async(d,n)=>{const [t,a]=await Promise.all([sb.from('timetable').sel
 const _cp=chPick;chPick=function(cid,d,n,tid){_cp(cid,d,n,tid);tchAt(d,n).then(({busy,abs})=>{if(!DD.ct2)return;
   const r=id=>abs.has(id)?2:busy.has(id)?1:0;
   DD.ct2.o=DD.ct2.o.map(([id,l])=>[id,l,abs.has(id)?'nieobecny':busy.has(id)?'ma lekcję':'wolny']).sort((a,b)=>r(a[0])-r(b[0]));$('#dd_ct2').innerHTML=ddb('ct2')})};
-let ABP=[];
+let ABP=[],ABROWS=[];
 AD.abs=async back=>{
   const tch=Object.values(P).filter(p=>['teacher','director'].includes(p.role)).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')),L=LNS().map(n=>[n,'Lekcja '+n]);
   const {data,error}=await sb.from('teacher_absences').select('*').order('date');if(error)throw error;
   const rows=(data||[]).filter(x=>(x.date_to||x.date)>=isoL(addD(new Date(),-7)));
+  ABROWS=rows;
   return pn('Nowa nieobecność nauczyciela',`<div class="grid md:grid-cols-3 gap-3"><div><label class="lb">Nauczyciel</label>${dd('abt',tch.map(p=>[p.id,ln(p.id)]),'',{ph:'Wybierz…'})}</div><div><label class="lb">Od dnia</label>${dp('abd',isoL(new Date()))}</div><div><label class="lb">Do dnia (puste = jeden dzień)</label>${dp('abd2','')}</div>
    <div><label class="lb">Powód</label>${dd('abr',[['Choroba','Choroba'],['Wycieczka','Wycieczka (opiekun)'],['Delegacja / szkolenie','Delegacja / szkolenie'],['Inne','Inne']],'Choroba')}</div><div><label class="lb">Od lekcji (każdego dnia)</label>${dd('ab1',L,LNS()[0])}</div><div><label class="lb">Do lekcji</label>${dd('ab2',L,LNS().slice(-1)[0])}</div></div>
    <button class="btn mt-3" onclick="absRun()">Pokaż propozycje zastępstw</button><div id="abx" class="mt-3"></div>`,back,'user')
@@ -2313,7 +2334,16 @@ async function absSave(){
     if(c==='cancel')return{...b,kind:'cancelled'};const id=c.slice(4),sj=p.sj[id];return{...b,kind:'substitution',sub_teacher_id:id,sub_subject_id:sj&&sj!==p.subj?sj:null}}).filter(Boolean);
   if(!rows.length){toast('Zapisano nieobecność');return reload()}
   act(sb.from('timetable_changes').insert(rows),async()=>{notifyCh(rows.map(chItem));await reload()},'Zapisano nieobecność i '+rows.length+' zmian w planie')}
-const absDel=async id=>await ask('Usunąć zgłoszenie nieobecności? (zmiany w planie usuń osobno w „Zmiany w planie”)','Usuń')&&act(sb.from('teacher_absences').delete().eq('id',id),reload,'Usunięto');
+async function revertAbsenceChanges(row){
+  const mt=T.filter(x=>x.teacher_id===row.teacher_id).map(x=>x.id);if(!mt.length)return;
+  const sel=await sb.from('timetable_changes').select('*').in('teaching_id',mt).in('kind',['cancelled','substitution']).gte('date',row.date).lte('date',row.date_to||row.date).gte('lesson_no',row.lesson_from).lte('lesson_no',row.lesson_to);
+  if(sel.error||!sel.data.length)return;
+  const items=sel.data.map(chItem).map(i=>({...i,restored:1}));
+  const del=await sb.from('timetable_changes').delete().in('id',sel.data.map(x=>x.id));
+  if(!del.error)await notifyCh(items)}
+async function absDel(id){if(!await ask('Usunąć zgłoszenie nieobecności? Powiązane zastępstwa i odwołania lekcji na ten okres zostaną automatycznie cofnięte (plan wróci do stanu wyjściowego).','Usuń'))return;
+  const row=ABROWS.find(x=>x.id===id);if(row)await revertAbsenceChanges(row);
+  act(sb.from('teacher_absences').delete().eq('id',id),reload,'Usunięto zgłoszenie i cofnięto powiązane zmiany w planie')}
 const tblB=(h,rows)=>isM()?'':tbl(h,rows);
 const bulkM=(sts,by)=>`<div>${sts.map((p,i)=>`<div class="grw"><span class="arn">${i+1}</span><div class="grm"><b>${esc(ln(p.id))}</b><div class="grc">${chips(by(p))}</div></div><input type="text" class="ni inp" data-s="${p.id}" placeholder="ocena" maxlength="8" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();$$('.ni')[${i+1}]?.focus()}"></div>`).join('')}</div>`;
 const _place=place;place=(b,w)=>{_place(b,w);if(isM())$('#popbg').classList.add('show')};
@@ -2437,8 +2467,9 @@ function compose(){
 ICO.bh=ICO.gr;
 const BH=['wzorowe','bardzo dobre','dobre','poprawne','nieodpowiednie','naganne'];
 let bhC='',bhT='1',BHX={};
-const bhPer=d=>{const m=new Date(d).getMonth()+1;return m>=8||m===1?'1':'2'};
-function bhSug(n,a,per){const f=x=>per==='y'||bhPer(x.date||x.created_at)===per,
+const bhSY=(d=new Date())=>{const y=d.getFullYear(),m=d.getMonth()+1,y0=m>=8?y:y-1;return{from:y0+'-08-01',to:(y0+1)+'-07-31'}};
+const bhPer=d=>{const ds=String(d).slice(0,10),SY=bhSY();if(ds<SY.from||ds>SY.to)return null;const m=+ds.slice(5,7);return m>=8||m===1?'1':'2'};
+function bhSug(n,a,per){const f=x=>{const p=bhPer(x.date||x.created_at);return !!p&&(per==='y'||p===per)},
  pr=n.filter(x=>x.kind==='praise'&&f(x)).length,rm=n.filter(x=>x.kind==='remark'&&f(x)).length,ab=a.filter(x=>x.status==='absent'&&f(x)).length,lt=a.filter(x=>x.status==='late'&&f(x)).length,
  pts=100+5*pr-8*rm-2*ab-lt;return{g:BH[pts>=140?0:pts>=120?1:pts>=90?2:pts>=65?3:pts>=40?4:5],pr,rm,ab,lt,pts}}
 const bhOpt=(sel,sug)=>`<option value="">-</option>`+BH.map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('');
