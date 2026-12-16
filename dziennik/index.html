@@ -6,6 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Minerva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Dziennik - Minerva</title>
+<meta name="claude:search" content="Dziennik elektroniczny Minerva: aplikacja webowa dla szkoły (logowanie przez Supabase) z planem lekcji, frekwencją, ocenami, zachowaniem, wiadomościami, wycieczkami i zastępstwami nauczycieli. Wygląda i działa jak aplikacja mobilna szkolnego dziennika (podobna do e-dziennik/VULCAN).">
 <link rel="icon" href="https://dziennik-minerva.pages.dev/themes/icon-dark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><meta name="color-scheme" content="light">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -791,7 +792,11 @@ const plain=t=>String(t??'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\
 const tbar=id=>`<div class="flex gap-1 mb-1 np"><button type="button" class="gh sm" title="Pogrubienie" onclick="fw('${id}','**')"><b>B</b></button><button type="button" class="gh sm" title="Kursywa" onclick="fw('${id}','*')"><i>I</i></button><button type="button" class="gh sm" title="Podkreślenie" onclick="fw('${id}','__')"><u>U</u></button><button type="button" class="gh sm" title="Lista punktowana" onclick="fl('${id}')">• Lista</button><button type="button" class="gh sm" title="Wstaw link" onclick="flk('${id}')">Link</button></div>`;
 function fw(id,m){const e=$('#'+id),s=e.selectionStart,t=e.selectionEnd,x=e.value,sel=x.slice(s,t)||'tekst';e.value=x.slice(0,s)+m+sel+m+x.slice(t);e.focus();e.setSelectionRange(s+m.length,s+m.length+sel.length);dirty=true}
 function fl(id){const e=$('#'+id),x=e.value,a=x.lastIndexOf('\n',e.selectionStart-1)+1;let b=x.indexOf('\n',e.selectionEnd);if(b<0)b=x.length;e.value=x.slice(0,a)+x.slice(a,b).split('\n').map(l=>/^\s*[-•]\s/.test(l)?l:'- '+l).join('\n')+x.slice(b);e.focus();dirty=true}
-function flk(id){const u=prompt('Adres strony (https://…)');if(!u)return;if(!/^https?:\/\//.test(u))return warn('Adres musi zaczynać się od http:// lub https://');const e=$('#'+id),s=e.selectionStart,t=e.selectionEnd,x=e.value;e.value=x.slice(0,s)+'['+(x.slice(s,t)||u)+']('+u+')'+x.slice(t);e.focus();dirty=true}
+function flk(id){const e=$('#'+id),s=e.selectionStart,t=e.selectionEnd;
+  modal(`<div class="box"><h3 class="mh">Wstaw link</h3><label class="lb">Adres strony</label><input type="text" id="flku" placeholder="https://…"><div class="flex gap-2 justify-end mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="flkGo('${id}',${s},${t})">Wstaw</button></div></div>`);
+  setTimeout(()=>$('#flku')?.focus(),50)}
+function flkGo(id,s,t){const u=(v('flku')||'').trim();if(!u)return closeModal();if(!/^https?:\/\//.test(u))return warn('Adres musi zaczynać się od http:// lub https://');
+  const e=$('#'+id),x=e.value;e.value=x.slice(0,s)+'['+(x.slice(s,t)||u)+']('+u+')'+x.slice(t);closeModal();e.focus();dirty=true}
 const seenAt=k=>{try{return localStorage.getItem('seen_'+me.id+'_'+k)||''}catch{return ''}};
 const markSeen=k=>{try{localStorage.setItem('seen_'+me.id+'_'+k,new Date().toISOString())}catch{}};
 const sinceOf=k=>{const a=me.prev_seen||new Date(0).toISOString(),b=seenAt(k);return b>a?b:a};
@@ -1450,7 +1455,7 @@ V.pl=async()=>{
   if(!cid&&!mineT)return sel+pn('Plan zajęć','<p class="em">Brak przypisanej klasy.</p>');
   const q=sb.from('timetable').select('*');const {data,error}=await(mineT?q.in('teaching_id',T.filter(t=>t.teacher_id===ptid).map(t=>t.id)):q.eq('class_id',cid));if(error)throw error;
   const ids=T.filter(t=>t.teacher_id===ptid).map(t=>t.id),es=entries(data,wk,mineT?(r=>ids.includes(r.teaching_id)||r.sub===ptid):(r=>r.class_id===cid));
-  return sel+pn(mineT?(ptid===me.id?'Mój plan zajęć':'Plan nauczyciela - '+esc(nm(ptid))):'Plan zajęć - klasa '+esc(cn(cid)),weekGrid(es,(e,t)=>`<div class="lsn${e.st==='cancel'||e.st==='moved'?' x':''}${doneCls(e)}"><div class="lt">${(BELLS[e.n-1]||[]).join(' - ')}</div><b>${esc(sn(e.subj||t?.subject_id))}</b><div class="text-xs">${mineT?(e.st==='sub'?esc(nm(e.sub))+' · ':'')+'klasa '+esc(cn(e.class_id)):esc(nm(e.sub||t?.teacher_id))}</div>${chTag(e)}</div>`),wkNav()+`<button class="btn sm np" onclick="window.print()">${ic('print')} Drukuj</button>`,'pl');
+  return sel+pn(mineT?(ptid===me.id?'Mój plan zajęć':'Plan nauczyciela - '+esc(nm(ptid))):'Plan zajęć - klasa '+esc(cn(cid)),weekGrid(es,(e,t)=>`<div class="lsn${e.st==='cancel'||e.st==='moved'?' x':''}${doneCls(e)}"><div class="lt">${(BELLS[e.n-1]||[]).join(' - ')}</div><b>${esc(sn(e.subj||t?.subject_id))}</b><div class="text-xs">${mineT?(e.st==='sub'?esc(nm(e.sub))+' · ':'')+'klasa '+esc(cn(e.class_id)):esc(nm(e.sub||t?.teacher_id))}</div>${chTag(e)}</div>`),wkNav()+`<button class="btn sm np" onclick="toast('Aby wydrukować, użyj opcji Eksportuj → PDF w menu tego widoku.')">${ic('print')} Drukuj</button>`,'pl');
 };
 ICO.more='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
 let NAVT=[];
