@@ -696,6 +696,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .mtg .mtg{margin:.4rem 0;background:#f8fafd}.mtk.cv{border-style:dashed}.mtsel{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:.5rem .8rem;margin:.5rem 0;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .bhs{width:100%;min-width:140px}.bhs.sug{background:#fff7e0;border-color:var(--am);font-style:italic}.bhhint{font-size:.8rem;color:var(--mu)}
 </style>
+<style id="visual-polish">
+:root{--in:#26358f;--am:#f3ad45;--bg:#f4f6fb;--ln:#e3e8f1;--mu:#65718a;--tx:#1b2438}
+body{background:linear-gradient(145deg,#f7f8fc 0%,#eef2f8 100%)}
+.side{background:linear-gradient(180deg,#202744,#141a2d)!important}
+.top{box-shadow:0 3px 14px #17255412}
+main{max-width:1440px!important;margin:0 auto}
+.pn{border:1px solid #e4e9f2!important;border-radius:16px;box-shadow:0 5px 18px #1725540a}
+.ph{background:linear-gradient(105deg,#f7f8fc,#fff)!important}
+.pb{padding:1.15rem}
+.tile{border:1px solid #e7ebf3;border-radius:16px;box-shadow:0 3px 12px #17255408;transition:transform .16s,box-shadow .16s,border-color .16s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 9px 22px #17255416}
+.btn,.gh{transition:transform .14s,box-shadow .14s,background-color .14s}
+.btn:hover,.gh:hover{box-shadow:0 3px 10px #17255418}
+.gc{transition:transform .13s,box-shadow .13s}.gc:hover{transform:translateY(-1px)}
+input[type=text],input[type=password],textarea,.inp,select.inp{border-color:#d6deeb}
+input[type=text]:focus,input[type=password]:focus,textarea:focus,.inp:focus{box-shadow:0 0 0 3px #26358f18}
+table{border-radius:10px;overflow:hidden}
+th{background:#f5f7fb}
+tbody tr:nth-child(even) td{background:#fbfcfe}
+.toast{border-radius:12px}
+@media(max-width:767px){
+ body{background:#f3f5fa}
+ main{max-width:none!important}
+ .pn{border-radius:18px!important;box-shadow:0 4px 16px #17255410}
+ .pb{padding:1rem}
+ .tile{box-shadow:0 4px 14px #17255410}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -758,7 +789,7 @@ const RL={director:'Dyrektor',teacher:'Nauczyciel',parent:'Rodzic/opiekun',stude
 const AS={present:'obecny',absent:'nieobecny',late:'spóźniony',excused:'usprawiedliwiony'};
 const DAYS=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek'];
 let me,school,P={},C=[],SUB=[],T=[],ST={},PC=[],KIDS=[],tab='home',sid=null,dots={},curT=null,curC=null,rid=0,detail=null,mtab='in',pre={},dirty=false,
- curD=isoL(new Date()),curL=1,plSel=null,annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null,clsAtD=null;
+ curD=isoL(new Date()),curL=1,plSel=null,atDirC='mine',annNew=false,ntF='all',jsF='pending',adTab=null,adGrp=null,GR={},GW='1',wk=null,atV='week',gsem='1',gmode='list',gN=null,msort=['d',-1],MIDS=[],TB=[],TBA=[],TBT={},TPID=null,clsAtD=null;
 const isAuto=m=>String(m&&m.body||'').startsWith('Wiadomość automatyczna'),snd=m=>isAuto(m)?'Dziennik Minerva':nm(m.sender_id);
 const adminCall=async o=>{let {data:{session}}=await sb.auth.getSession();
  if(!session||session.expires_at*1000<Date.now()+60000)session=(await sb.auth.refreshSession()).data.session;
@@ -767,8 +798,8 @@ const adminCall=async o=>{let {data:{session}}=await sb.auth.getSession();
 const nm=id=>P[id]?P[id].first_name+' '+P[id].last_name:'-',ln=id=>P[id]?P[id].last_name+' '+P[id].first_name:'-';
 const cn=id=>C.find(c=>c.id===id)?.name||'-',sn=id=>SUB.find(s=>s.id===id)?.name||'-',tl=t=>cn(t.class_id)+' - '+sn(t.subject_id);
 const staff=()=>me.role==='teacher'||me.role==='director',dir=()=>me.role==='director';
-const isHome=()=>C.some(c=>c.homeroom_teacher_id===me.id),myT=()=>dir()?T:T.filter(t=>t.teacher_id===me.id);
-const myAtT=()=>dir()?T:T.filter(t=>t.teacher_id===me.id||C.some(c=>c.id===t.class_id&&c.homeroom_teacher_id===me.id));
+const isHome=()=>C.some(c=>c.homeroom_teacher_id===me.id),myT=()=>T.filter(t=>t.teacher_id===me.id);
+const myAtT=()=>T.filter(t=>t.teacher_id===me.id||C.some(c=>c.id===t.class_id&&c.homeroom_teacher_id===me.id));
 const inClass=(pid,cid)=>P[pid]?.role==='student'?ST[pid]?.class_id===cid:PC.some(r=>r.parent_id===pid&&ST[r.student_id]?.class_id===cid);
 const classStudents=cid=>Object.values(P).filter(p=>p.role==='student'&&ST[p.id]?.class_id===cid).sort((a,b)=>a.last_name.localeCompare(b.last_name,'pl'));
 const tbl=(h,rows,cls='')=>`<div class="overflow-x-auto"><table class="${cls}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -1067,11 +1098,11 @@ V.home=async()=>{
     pup&&ids.length?sb.from('attendance').select('*').in('student_id',ids).neq('status','present').gte('date',d3).order('date',{ascending:false}):E,
     staff()?jCount().then(c=>({count:c})):E,sb.from('timetable').select('*').eq('weekday',nd.getDay()),evUp(pup,cid,sid)]);
   const mt=T.filter(t=>t.teacher_id===me.id).map(t=>t.id),n=x=>`<p class="mu text-sm">${x}</p>`,row=h=>`<div class="py-2 border-b last:border-0" style="border-color:var(--ln)">${h}</div>`,lk=(k,l)=>`<a class="lk" onclick="go('${k}')">${l}</a>`;
-  const sc0=r=>pup?r.class_id===cid:dir()?true:mt.includes(r.teaching_id)||r.sub===me.id,nowM=now.getHours()*60+now.getMinutes(),endB=e=>{const b=BELLS[e.n-1];return b&&b[1]?tmin2(b[1]):0},pastE=e=>endB(e)<nowM;
+  const sc0=r=>pup?r.class_id===cid:mt.includes(r.teaching_id)||r.sub===me.id,nowM=now.getHours()*60+now.getMinutes(),endB=e=>{const b=BELLS[e.n-1];return b&&b[1]?tmin2(b[1]):0},pastE=e=>endB(e)<nowM;
   let les=hd?[]:entries(tt.data||[],mon(now),r=>r.d===isoL(now)&&sc0(r)).sort((a,b)=>a.n-b.n),nextDay=false;
   const nes=entries(tn.data||[],mon(nd),r=>r.d===isoL(nd)&&sc0(r)).sort((a,b)=>a.n-b.n),dn=Math.round((new Date(isoL(nd)+'T12:00')-new Date(isoL(now)+'T12:00'))/864e5),when=dn===1?'jutro':({1:'w poniedziałek',2:'we wtorek',3:'w środę',4:'w czwartek',5:'w piątek'}[nd.getDay()]);
   if(les.filter(e=>e.st!=='cancel'&&e.st!=='moved').every(pastE)){les=nes;nextDay=true}
-  const plan=(hd?`<p class="tag r mb-2">${hd}</p>`:'')+(les.length?les.map(e=>{const t=T.find(x=>x.id===e.teaching_id),dead=e.st==='cancel'||e.st==='moved',nogo=pup||nextDay||dead||(e.st==='sub'&&e.sub!==me.id&&!dir());return `<div class="flex items-center gap-3 py-2 border-b last:border-0" style="border-color:var(--ln)${nogo?'':';cursor:pointer'}${dead||(!nextDay&&pastE(e))?';opacity:.55':''}" ${nogo?'':`title="Sprawdź obecność" onclick="curT='${e.teaching_id}';curL=${e.n};curD=isoL(new Date());atManual=false;atSel=true;atKeep=true;go('at')"`}><span class="av">${e.n}</span><div class="flex-1"><div class="font-semibold"${dead?' style="text-decoration:line-through"':''}>${esc(sn(e.subj||t?.subject_id))}</div><div class="text-xs mu">${pup||e.st==='sub'?esc(nm(e.sub||t?.teacher_id)):'klasa '+esc(cn(e.class_id))}${!pup&&e.st==='sub'?' · klasa '+esc(cn(e.class_id)):''}</div>${chTag(e)}</div><div class="text-xs mu">${(BELLS[e.n-1]||[]).join('-')}</div></div>`}).join(''):n('Brak lekcji w planie.'));
+  const plan=(hd?`<p class="tag r mb-2">${hd}</p>`:'')+(les.length?les.map(e=>{const t=T.find(x=>x.id===e.teaching_id),dead=e.st==='cancel'||e.st==='moved',nogo=pup||nextDay||dead||(e.st==='sub'&&e.sub!==me.id&&!dir());return `<div class="flex items-center gap-3 py-2 border-b last:border-0" style="border-color:var(--ln)${nogo?'':';cursor:pointer'}${dead||(!nextDay&&pastE(e))?';opacity:.55':''}" ${nogo?'':`title="Sprawdź obecność" onclick="curT='${e.teaching_id}';curL=${e.n};curD=isoL(new Date());if(dir())atDirC='mine';atManual=false;atSel=true;atKeep=true;go('at')"`}><span class="av">${e.n}</span><div class="flex-1"><div class="font-semibold"${dead?' style="text-decoration:line-through"':''}>${esc(sn(e.subj||t?.subject_id))}</div><div class="text-xs mu">${pup||e.st==='sub'?esc(nm(e.sub||t?.teacher_id)):'klasa '+esc(cn(e.class_id))}${!pup&&e.st==='sub'?' · klasa '+esc(cn(e.class_id)):''}</div>${chTag(e)}</div><div class="text-xs mu">${(BELLS[e.n-1]||[]).join('-')}</div></div>`}).join(''):n('Brak lekcji w planie.'));
   const msgs=(m.data||[]).filter(r=>r.messages&&!r.messages.recalled_at).map(r=>r.messages).sort((x,y)=>y.created_at.localeCompare(x.created_at)).slice(0,4);
   (g.data||[]).forEach(x=>GR[x.id]=x);const newG=(g.data||[]).filter(x=>x.created_at>since&&!x.replaced_by);
   const today=isoL(now),imp=[hd?row(`<b>${hd}</b><div class="text-xs mu">Dzień wolny od zajęć</div>`):'',...(a.data||[]).filter(x=>x.created_at.slice(0,10)===today).map(x=>row(`<b>${esc(x.title)}</b>`))].join('')||n('Brak informacji.');
@@ -1248,7 +1279,7 @@ V.gr=async()=>{
    +`</tbody><tfoot><tr><td></td><td style="text-align:left" colspan="2">Średnia klasy</td><td></td><td>${fa(cav(s1))}</td><td></td><td></td><td></td><td>${fa(cav(s2))}</td><td></td><td></td><td>${fa(cav(all))}</td><td></td><td></td></tr></tfoot></table></div>`,gmode==='term'?`<button class="btn sm" onclick="saveTerm('${t.id}')">Zapisz oceny okresowe</button>`:'','gr');
 };
 const openT=(id,m)=>{curT=id;gN=m;go('gr')};
-const atFor=id=>{curT=id;curD=isoL(new Date());atManual=true;atSel=false;go('at')};
+const atFor=id=>{curT=id;if(dir())atDirC=T.find(t=>t.id===id)?.class_id||'mine';curD=isoL(new Date());atManual=true;atSel=false;go('at')};
 const gPick=n=>{FV.gnum=n;$$('.gp').forEach((b,i)=>b.classList.toggle('sel',i+1===n))};
 let ntC='',ntM='list';
 const noteTag=n=>n.kind==='praise'?'<span class="tag g">'+ic('thumb')+' Pochwała</span>':'<span class="tag r">'+ic('warn')+' Uwaga</span>';
@@ -1296,12 +1327,19 @@ V.at=async()=>{
     return tabs+`<div class="st"><div><b>${pc==null?'-':pc+'%'}</b><span>frekwencja</span></div><div><b>${c('absent')}</b><span>nieobecności</span></div><div><b>${c('late')}</b><span>spóźnienia</span></div><div><b>${c('excused')}</b><span>usprawiedliwione</span></div></div>`
      +(Object.keys(by).map(k=>pn(new Date(k+'-15').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}),tbl(['Data','Lekcja','Przedmiot','Status'],by[k].map(a=>`<tr><td>${fdl(a.date)}</td><td>${a.lesson_no}</td><td>${esc(sn(T.find(t=>t.id===a.teaching_id)?.subject_id))}</td><td><span class="tag ${a.status==='late'?'y':a.status==='excused'?'b':'r'}">${AS[a.status]}</span></td></tr>`)),'','at')).join('')||pn('Nieobecności i spóźnienia','<p class="em">Brak nieobecności i spóźnień.</p>','','at'));
   }
-  let ts=myAtT();if(!ts.length)return pn('Frekwencja','<p class="em">Brak przypisanych lekcji.</p>');
+  const dirClass=dir()&&atDirC!=='mine';
+  let ts=dir()?(dirClass?T.filter(x=>String(x.class_id)===String(atDirC)):T.filter(x=>x.teacher_id===me.id)):myAtT();
+  const dirScope=dir()?`<div class="pn pb np" style="max-width:440px"><label class="lb">Zakres frekwencji</label>${dd('at_school_scope',[['mine','Moje lekcje'],...C.map(c=>[c.id,'Klasa '+c.name])],atDirC,{on:x=>{atDirC=x;atSel=false;atManual=false;curT=null;atCF='';rr()}})}</div>`:'';
+  if(dir()&&!dirClass&&!ts.length)return dirScope+pn('Frekwencja','<p class="em">Nie masz przypisanych własnych lekcji. Wybierz klasę, aby sprawdzić jej frekwencję.</p>');
+  if(dirClass&&!ts.length)return dirScope+pn('Frekwencja','<p class="em">Brak przydzielonych przedmiotów w tej klasie.</p>');
+  if(!ts.length)return pn('Frekwencja','<p class="em">Brak przypisanych lekcji.</p>');
   attDirty=false;
   const dt=new Date(curD+'T12:00'),wdd=dt.getDay(),ho=hol(dt),wk5=wdd>=1&&wdd<=5;
-  const ids0=(dir()?T:T.filter(x=>x.teacher_id===me.id)).map(x=>x.id);
-  const r1=wk5&&ids0.length?await sb.from('timetable').select('*').eq('weekday',wdd).in('teaching_id',ids0).order('lesson_no'):{data:[]};if(r1.error)throw r1.error;
-  const pl=ho?[]:entries(r1.data,mon(dt),r=>r.d===curD&&(ids0.includes(r.teaching_id)||r.sub===me.id)&&!(r.st==='sub'&&r.sub!==me.id)).map(r=>({teaching_id:r.teaching_id,lesson_no:r.n,subj:r.st==='sub'?r.subj:null,isSub:r.st==='sub',dead:r.st==='cancel'||r.st==='moved'})).sort((a,b)=>a.lesson_no-b.lesson_no);
+  const ids0=ts.map(x=>x.id);
+  let r1q=sb.from('timetable').select('*').eq('weekday',wdd);
+  if(!dir()||dirClass)r1q=r1q.in('teaching_id',ids0);
+  const r1=wk5&&ids0.length?await r1q.order('lesson_no'):{data:[]};if(r1.error)throw r1.error;
+  const pl=ho?[]:entries(r1.data,mon(dt),r=>r.d===curD&&(dirClass?r.class_id===atDirC:(ids0.includes(r.teaching_id)||r.sub===me.id))&&!(r.st==='sub'&&r.sub!==me.id)).map(r=>({teaching_id:r.teaching_id,lesson_no:r.n,subj:r.st==='sub'?r.subj:null,isSub:r.st==='sub',dead:r.st==='cancel'||r.st==='moved'})).sort((a,b)=>a.lesson_no-b.lesson_no);
   ts=[...ts,...T.filter(x=>!ts.some(y=>y.id===x.id)&&pl.some(e=>e.teaching_id===x.id))];
   const plA=pl.filter(e=>!e.dead);
   if(atSel&&!atManual&&plA.length&&!plA.some(e=>e.teaching_id===curT&&e.lesson_no===curL)){const h_=new Date(),nowM=h_.getHours()*60+h_.getMinutes(),tmin=q=>{const a=q.split(':');return +a[0]*60+ +a[1]},c0=curD===isoL(h_)&&plA.find(e=>{const b=BELLS[e.lesson_no-1];return b&&nowM>=tmin(b[0])-5&&nowM<=tmin(b[1])})||plA[0];curT=c0.teaching_id;curL=c0.lesson_no}
@@ -1312,7 +1350,7 @@ V.at=async()=>{
     return `<button class="lc${on?' on':''}" onclick="atPick('${e.teaching_id}',${e.lesson_no})"><span class="av">${e.lesson_no}</span><span><b>${esc(cn(x?.class_id))} · ${subj}</b><small>${hrs}${e.isSub?' · zastępstwo':''}${TP[e.teaching_id+'|'+e.lesson_no]?' · '+esc(TP[e.teaching_id+'|'+e.lesson_no]):''}</small></span></button>`}).join('');
   const L=LNS().map(n=>[n,'Lekcja '+n]);
   const clsOpts=[...new Set(pl.map(e=>T.find(y=>y.id===e.teaching_id)?.class_id).filter(Boolean))].map(c=>[c,'Klasa '+cn(c)]);
-  const top=pn('Sprawdzanie obecności',`<div class="flex flex-wrap items-center gap-2 atd"><button class="gh" onclick="attDay(-1)">${ic('back')}</button><div style="width:240px">${dp('at_d',curD,{on:attSel('at_d',x=>curD=x,()=>curD,dpb)})}</div><button class="gh" onclick="attDay(1)"><span style="display:inline-block;transform:scaleX(-1)">${ic('back')}</span></button><button class="gh" onclick="attDay(0)">Dziś</button><span class="text-sm mu ml-2">${dt.toLocaleDateString('pl-PL',{weekday:'long'})}${ho?' · '+ho:''}</span></div>`,'','at');
+  const top=dirScope+pn('Sprawdzanie obecności',`<div class="flex flex-wrap items-center gap-2 atd"><button class="gh" onclick="attDay(-1)">${ic('back')}</button><div style="width:240px">${dp('at_d',curD,{on:attSel('at_d',x=>curD=x,()=>curD,dpb)})}</div><button class="gh" onclick="attDay(1)"><span style="display:inline-block;transform:scaleX(-1)">${ic('back')}</span></button><button class="gh" onclick="attDay(0)">Dziś</button><span class="text-sm mu ml-2">${dt.toLocaleDateString('pl-PL',{weekday:'long'})}${ho?' · '+ho:''}</span></div>`,'','at');
   const left=`<div class="pn"><div class="ph"><h3>Lekcje tego dnia</h3></div><div class="pb"><div class="mb-3">${dd('atcf',[['','Wszystkie klasy'],...clsOpts],atCF,{on:x=>{atCF=x;applyCF()}})}</div><div class="flex flex-col gap-2 lcs">${cards||'<p class="mu text-sm">Brak Twoich lekcji w planie na ten dzień.</p>'}</div><button class="gh mt-3 aml" onclick="atManual=!atManual;rr()">Inna lekcja…</button>${atManual?`<div class="mt-3"><label class="lb">Klasa i przedmiot</label>${dd('at_t',ts.map(x=>[x.id,tl(x)]),curT,{on:attSel('at_t',x=>curT=x,()=>curT,ddb,1)})}<label class="lb mt-2">Lekcja</label>${dd('at_l',L,curL,{on:attSel('at_l',x=>curL=+x,()=>curL,ddb,1)})}${atSel?'':'<button class="btn sm mt-3" onclick="atSel=true;rr()">Otwórz lekcję</button>'}</div>`:''}</div></div>`;
   const noph=h=>h.replace(/<(section|div) class="pn">/,'<$1 class="pn mpc">').replace(/<div class="ph">[\s\S]*?<\/h3>(?:<div class="flex[^"]*"><\/div>)?<\/div><div class="pb">/,'<div class="pb">');
   const leftM=noph(clsOpts.length<2?left.replace(/<div class="mb-3"><div class="dd" id="dd_atcf">[\s\S]*?<\/div><\/div>/,''):left);
@@ -1473,11 +1511,12 @@ function stuDet(id){const {g,n,a}=CLD,by={};g.filter(x=>x.student_id===id).forEa
    <div class="flex justify-end mt-4"><button class="btn" onclick="closeModal()">Zamknij</button></div></div>`)}
 V.pl=async()=>{
   const pup=me.role==='student'||me.role==='parent';let cid,mineT=false,ptid=null;
-  if(pup)cid=ST[sid]?.class_id;else{if(!plSel)plSel=dir()?(C[0]?.id||''):T.some(t=>t.teacher_id===me.id)?'my':(C[0]?.id||'');ptid=plSel==='my'?me.id:plSel.startsWith('t:')?plSel.slice(2):null;mineT=!!ptid;cid=mineT?null:plSel}
+  if(pup)cid=ST[sid]?.class_id;else{if(!plSel)plSel=dir()?'my':T.some(t=>t.teacher_id===me.id)?'my':(C[0]?.id||'');ptid=plSel==='my'?me.id:plSel.startsWith('t:')?plSel.slice(2):null;mineT=!!ptid;cid=mineT?null:plSel}
   const sel=staff()?`<div class="pn pb np" style="max-width:420px"><label class="lb">Plan</label>${dd('pls',[['my','Mój plan (moje lekcje)'],...C.map(c=>[c.id,'Klasa '+c.name]),...(staff()?Object.values(P).filter(p=>['teacher','director'].includes(p.role)&&p.id!==me.id).sort((a,b)=>ln(a.id).localeCompare(ln(b.id),'pl')).map(p=>['t:'+p.id,'Nauczyciel: '+ln(p.id)]):[])],plSel,{on:x=>{plSel=x;rr()}})}</div>`:'';
   if(!cid&&!mineT)return sel+pn('Plan zajęć','<p class="em">Brak przypisanej klasy.</p>');
-  const q=sb.from('timetable').select('*');const {data,error}=await(mineT?q.in('teaching_id',T.filter(t=>t.teacher_id===ptid).map(t=>t.id)):q.eq('class_id',cid));if(error)throw error;
-  const ids=T.filter(t=>t.teacher_id===ptid).map(t=>t.id),es=entries(data,wk,mineT?(r=>ids.includes(r.teaching_id)||r.sub===ptid):(r=>r.class_id===cid));
+  const ids=T.filter(t=>t.teacher_id===ptid).map(t=>t.id);if(mineT&&!ids.length)return sel+pn('Mój plan zajęć','<p class="em">Brak przypisanych własnych lekcji. Wybierz klasę z listy.</p>');
+  const q=sb.from('timetable').select('*');const {data,error}=await(mineT?q.in('teaching_id',ids):q.eq('class_id',cid));if(error)throw error;
+  const es=entries(data,wk,mineT?(r=>ids.includes(r.teaching_id)||r.sub===ptid):(r=>r.class_id===cid));
   return sel+pn(mineT?(ptid===me.id?'Mój plan zajęć':'Plan nauczyciela - '+esc(nm(ptid))):'Plan zajęć - klasa '+esc(cn(cid)),weekGrid(es,(e,t)=>`<div class="lsn${e.st==='cancel'||e.st==='moved'?' x':''}${doneCls(e)}"><div class="lt">${(BELLS[e.n-1]||[]).join(' - ')}</div><b>${esc(sn(e.subj||t?.subject_id))}</b><div class="text-xs">${mineT?(e.st==='sub'?esc(nm(e.sub))+' · ':'')+'klasa '+esc(cn(e.class_id)):esc(nm(e.sub||t?.teacher_id))}</div>${chTag(e)}</div>`),wkNav()+`<button class="btn sm np" onclick="toast('Aby wydrukować, użyj opcji Eksportuj → PDF w menu tego widoku.')">${ic('print')} Drukuj</button>`,'pl');
 };
 ICO.more='<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>';
@@ -1503,7 +1542,7 @@ const homeDesk=V.home;
 V.home=()=>isM()?homeM():homeDesk();
 async function homeM(){
   const pup=me.role==='student'||me.role==='parent',stu=me.role==='student'?me.id:sid,cid=pup?ST[stu]?.class_id:null,now=new Date(),wd=now.getDay(),E=Promise.resolve({data:[]}),mt=T.filter(t=>t.teacher_id===me.id).map(t=>t.id),hd=hol(now);
-  const scope=r=>pup?r.class_id===cid:dir()?true:mt.includes(r.teaching_id)||r.sub===me.id;
+  const scope=r=>pup?r.class_id===cid:mt.includes(r.teaching_id)||r.sub===me.id;
   let nd=addD(now,1),g=0;while(g++<10&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
   const [a,m,tt,tn,gr,ab,j,evs]=await Promise.all([
     sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(3),
@@ -2501,6 +2540,7 @@ moreSheet=function(){
 })();
 </script>
 <script>
+/* === Wiadomości: kategorie > podkategorie > osoby === */
 const mtKeys=()=>new Set(FV.to||[]);
 const mtCls=p=>p.role==='student'?[ST[p.id]?.class_id]:p.role==='parent'?PC.filter(r=>r.parent_id===p.id).map(r=>ST[r.student_id]?.class_id):[];
 const mtHr=()=>C.filter(c=>c.homeroom_teacher_id&&c.homeroom_teacher_id!==me.id).map(c=>'p:'+c.homeroom_teacher_id);
@@ -2532,6 +2572,7 @@ function compose(){
    <div class="mt-2"><span class="lb">Wyślij kopię do:</span>${ck('cc_dir',false,'Dyrekcji')}${ck('cc_home',false,'Wychowawcy')}</div>
    <label class="lb mt-3">Temat</label><input type="text" id="sub" value="${esc(p0.subject||'')}"><label class="lb mt-3">Treść</label>${tbar('body')}<textarea id="body" rows="9">${esc(p0.body||'')}</textarea><button class="btn mt-3" onclick="sendMsg()">Wyślij wiadomość</button>`,'','edit')}
 
+/* === Zachowanie: ocena proponowana i ocena (wychowawca), propozycja systemu === */
 ICO.bh=ICO.gr;
 const BH=['wzorowe','bardzo dobre','dobre','poprawne','nieodpowiednie','naganne'];
 let bhC='',bhT='1',BHX={};
@@ -2574,6 +2615,7 @@ create policy bh_read on public.behavior_grades for select using (
 create policy bh_write on public.behavior_grades for all using (
   exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('teacher','director')))
   with check (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('teacher','director')));`;
+/* uczeń / rodzic widzi zachowanie pod ocenami */
 const _grB=V.gr;V.gr=async()=>{const h=await _grB();if(staff()||!sid)return h;
   try{const r=await sb.from('behavior_grades').select('*').eq('student_id',sid);if(r.error||!r.data.length)return h;const g=(t,k)=>r.data.find(x=>x.term===t&&x.kind===k)?.value||'-';
    return h+pn('Zachowanie',tbl(['Okres','Proponowana','Ocena'],[['1','Półrocze I'],['2','Półrocze II'],['y','Rok']].map(([t,l])=>`<tr><td>${l}</td><td>${g(t,'proposed')}</td><td><b>${g(t,'final')}</b></td></tr>`)),'','gr')}catch(e){return h}};
