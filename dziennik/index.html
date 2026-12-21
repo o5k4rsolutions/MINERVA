@@ -751,6 +751,7 @@ const sb=supabase.createClient('https://tsoxtjxfskvgiruraoau.supabase.co','sb_pu
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],v=id=>($('#'+id)?.value||'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d?new Date(d).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):'-';
+const fdt=d=>d?new Date(d).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'medium'}):'-';
 const pad=n=>String(n).padStart(2,'0'),isoL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fdl=s=>new Date(s+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'});
 const RL={director:'Dyrektor',teacher:'Nauczyciel',parent:'Rodzic/opiekun',student:'Uczeń'};
@@ -825,7 +826,7 @@ const sgP=(id,k)=>{FV[id]=k;$$('#sg_'+id+' button').forEach(b=>b.classList.toggl
 const gv=x=>{const m=String(x).match(/^([1-6])([+-])?$/);return m?+m[1]+(m[2]==='+'?.5:m[2]==='-'?-.25:0):null};
 const wavg=g=>{let a=0,w=0;g.forEach(x=>{if(x.replaced_by)return;const n=gv(x.value);if(n!==null){a+=n*x.weight;w+=x.weight}});return w?a/w:null};
 const fa=n=>n==null?'-':n.toFixed(2),gcls=x=>'g'+(parseInt(x)||0),sem=x=>{const m=new Date(x.created_at).getMonth();return m>=1&&m<=7?2:1};
-const gOrig=x=>{let g=x,n=0;while(g&&g.replaces&&GR[g.replaces]&&n++<20)g=GR[g.replaces];return g&&g!==x?g:null};
+const gOrig=x=>{let g=x;const seen=new Set();while(g?.replaces&&GR[g.replaces]&&!seen.has(g.id)){seen.add(g.id);g=GR[g.replaces]}return g&&g!==x?g:null};
 const gXc=v=>({NB:' gnb',BP:' gbp',NK:' gnk'}[v]||'');
 const gBadge=x=>{const o=gOrig(x);return o?`<small class="go">[${esc(o.value)}]</small>`:''};
 const chips=a=>{a.forEach(x=>GR[x.id]=x);return a.filter(x=>!x.replaced_by).map(x=>`<button class="gc ${gcls(x.value)}${gXc(x.value)}" onclick="gDet('${x.id}')">${esc(x.value)}${gBadge(x)}</button>`).join('')||'<span class="mu">-</span>'};
@@ -1078,7 +1079,7 @@ V.home=async()=>{
   const ht=pup?C.find(c=>c.id===cid)?.homeroom_teacher_id:null;
   const help=ht?`<section class="pn" style="background:var(--in);color:#fff;border:0"><div class="pb"><b class="text-lg">Potrzebujesz pomocy?</b><p class="text-sm mt-1" style="opacity:.85">Napisz do wychowawcy klasy ${esc(cn(cid))}: ${esc(nm(ht))}.</p><button class="btn am mt-3" onclick="pre={to:'${ht}',subject:''};mtab='new';go('msg')">Napisz do wychowawcy</button></div></section>`:'';
   const c3=pup?help+pn('Ważne dzisiaj',imp)+pn('Frekwencja - ostatnie 3 dni',(ab.data||[]).map(x=>row(`${fdl(x.date)} · lekcja ${x.lesson_no} <span class="tag ${x.status==='late'?'y':x.status==='excused'?'b':'r'}">${AS[x.status]}</span>`)).join('')||n('Brak nieobecności i spóźnień.'),lk('at','Cała frekwencja'),'at')
-   :((dir()||isHome())?pn('Do rozpatrzenia',`<div class="text-center"><b class="text-4xl" style="color:var(--in)">${j.count||0}</b><p class="text-sm mu">usprawiedliwień czeka na decyzję</p><button class="gh mt-2" onclick="go('js')">Przejdź</button></div>`,'','js'):'')+pn('Ważne dzisiaj',imp)+pn('Moje przedmioty',T.filter(t=>t.teacher_id===me.id).slice(0,8).map(t=>`<button class="gh sm m-1" onclick="openT('${t.id}','one')">${esc(tl(t))}</button>`).join('')||n('Brak przydziałów - dyrekcja ustawia je w Administracji.'),'','gr');
+   :((dir()||isHome())?pn('Do rozpatrzenia',`<div class="text-center"><b class="text-4xl" style="color:var(--in)">${j.count||0}</b><p class="text-sm mu">usprawiedliwień czeka na decyzję</p><button class="gh mt-2" onclick="go('js')">Przejdź</button></div>`,'','js'):'')+pn('Ważne dzisiaj',imp)+(dir()?pn('Przegląd szkoły',`<div class="grid grid-cols-2 gap-2"><button class="gh" onclick="go('gr')">${ic('gr')} Oceny i klasyfikacja</button><button class="gh" onclick="go('at')">${ic('at')} Frekwencja</button><button class="gh" onclick="go('cl')">${ic('cl')} Klasy i uczniowie</button><button class="gh" onclick="go('pl')">${ic('pl')} Plany lekcji</button><button class="gh" onclick="go('bh')">${ic('bh')} Zachowanie</button><button class="gh" onclick="go('ad')">${ic('ad')} Administracja i rejestr ocen</button></div>`,'','ad'):pn('Moje przedmioty',T.filter(t=>t.teacher_id===me.id).slice(0,8).map(t=>`<button class="gh sm m-1" onclick="openT('${t.id}','one')">${esc(tl(t))}</button>`).join('')||n('Brak przydziałów - dyrekcja ustawia je w Administracji.'),'','gr'));
   const c2=(pup?pn('Oceny od ostatniego logowania',newG.map(x=>row(`<div class="flex items-center gap-3"><button class="gc ${gcls(x.value)}${gXc(x.value)}" onclick="gDet('${x.id}')">${esc(x.value)}${gBadge(x)}</button><div class="text-sm"><b>${esc(sn(T.find(t=>t.id===x.teaching_id)?.subject_id))}</b><div class="text-xs mu">${me.role==='parent'?esc(nm(x.student_id))+' · ':''}${fd(x.created_at)}</div></div></div>`)).join('')||n('Brak nowych ocen.'),lk('gr','Wszystkie oceny'),'gr'):'')
    +pn('Ogłoszenia',(a.data||[]).map(x=>row(`<b>${esc(x.title)}</b><div class="text-xs mu">${esc(nm(x.author_id))} · ${fd(x.created_at)}</div><p class="text-sm">${esc(plain(x.body).slice(0,140))}${plain(x.body).length>140?'…':''}</p>`)).join('')||n('Brak ogłoszeń.'),lk('ann','Wszystkie'),'ann')
    +pn('Nieprzeczytane wiadomości',msgs.map(x=>`<div class="py-2 cursor-pointer" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><div class="text-xs mu">${esc(snd(x))} · ${fd(x.created_at)}</div></div>`).join('')||n('Brak nowych wiadomości.'),lk('msg','Skrzynka'),'msg');
@@ -1225,7 +1226,7 @@ V.gr=async()=>{
   }
   const ts=dir()?T:T.filter(t=>t.teacher_id===me.id);if(!ts.length)return pn('Oceny','<p class="em">Nie masz przypisanych klas i przedmiotów - dyrekcja ustawia je w Administracji.</p>');
   const t=ts.find(x=>x.id===curT);
-  if(!t||gmode==='list')return pn('Nauczane przedmioty',`<input type="text" placeholder="Filtruj klasy i przedmioty…" class="mb-3" style="max-width:320px" oninput="const q=this.value.toLowerCase();$$('.trow').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`+tbl(['Klasa','Przedmiot','Nauczyciel',''],ts.slice().sort((a,b)=>cn(a.class_id).localeCompare(cn(b.class_id),'pl',{numeric:true})||sn(a.subject_id).localeCompare(sn(b.subject_id),'pl')).map(x=>`<tr class="trow"><td><b>${esc(cn(x.class_id))}</b></td><td>${esc(sn(x.subject_id))}</td><td>${esc(nm(x.teacher_id))}</td><td style="white-space:nowrap"><button class="btn sm" onclick="openT('${x.id}','one')">Oceny</button> <button class="gh sm" onclick="openT('${x.id}','bulk')">Oceny seryjnie</button> <button class="gh sm" onclick="atFor('${x.id}')">Frekwencja</button></td></tr>`)),'','gr');
+  if(!t||gmode==='list')return pn(dir()?'Oceny i klasyfikacja całej szkoły':'Nauczane przedmioty',`<input type="text" placeholder="Filtruj klasy i przedmioty…" class="mb-3" style="max-width:320px" oninput="const q=this.value.toLowerCase();$$('.trow').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`+tbl(['Klasa','Przedmiot','Nauczyciel',''],ts.slice().sort((a,b)=>cn(a.class_id).localeCompare(cn(b.class_id),'pl',{numeric:true})||sn(a.subject_id).localeCompare(sn(b.subject_id),'pl')).map(x=>`<tr class="trow"><td><b>${esc(cn(x.class_id))}</b></td><td>${esc(sn(x.subject_id))}</td><td>${esc(nm(x.teacher_id))}</td><td style="white-space:nowrap"><button class="btn sm" onclick="openT('${x.id}','one')">Oceny</button> <button class="gh sm" onclick="openT('${x.id}','bulk')">Oceny seryjnie</button> <button class="gh sm" onclick="atFor('${x.id}')">Frekwencja</button></td></tr>`)),'','gr');
   const sts=classStudents(t.class_id),{data:g,error}=await sb.from('grades').select('*').eq('teaching_id',t.id).order('created_at');if(error)throw error;
   const by=p=>g.filter(x=>x.student_id===p.id),s1=a=>a.filter(x=>sem(x)===1),s2=a=>a.filter(x=>sem(x)===2),all=a=>a;
   const cav=f=>{const v=sts.map(p=>wavg(f(by(p)))).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -1502,7 +1503,7 @@ const homeDesk=V.home;
 V.home=()=>isM()?homeM():homeDesk();
 async function homeM(){
   const pup=me.role==='student'||me.role==='parent',stu=me.role==='student'?me.id:sid,cid=pup?ST[stu]?.class_id:null,now=new Date(),wd=now.getDay(),E=Promise.resolve({data:[]}),mt=T.filter(t=>t.teacher_id===me.id).map(t=>t.id),hd=hol(now);
-  const scope=r=>pup?r.class_id===cid:mt.includes(r.teaching_id)||r.sub===me.id;
+  const scope=r=>pup?r.class_id===cid:dir()?true:mt.includes(r.teaching_id)||r.sub===me.id;
   let nd=addD(now,1),g=0;while(g++<10&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
   const [a,m,tt,tn,gr,ab,j,evs]=await Promise.all([
     sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(3),
@@ -1525,7 +1526,7 @@ async function homeM(){
   const tot=Object.values(dots).reduce((x,y)=>x+(y||0),0);
   return `<div class="hm-head"><h2>Cześć ${esc(me.first_name)}!</h2><button class="hm-av" onclick="moreSheet()">${esc(me.first_name[0])}${(()=>{const n=NAVT.filter(x=>!mainKeys().includes(x[0])).reduce((a,x)=>a+(dots[x[0]]||0),0);return n?`<em>${n>99?'99+':n}</em>`:''})()}</button></div>
    <div class="hm-c"><div class="hm-date"><img src="icons/icon-192.png" alt=""><div><small>${now.toLocaleDateString('pl-PL',{weekday:'long'})}</small><b>${now.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})}</b></div><button onclick="go('ps')" title="Powiadomienia">${ic('ps')}</button></div></div>
-   <div class="hm-c">${plan}</div>${evs.length?sec('Nadchodzące wydarzenia','pl','Plan')+`<div class="hm-c">${evRows(evs,!pup)}</div>`:''}
+   <div class="hm-c">${plan}</div>${dir()?`<div class="hm-c"><div class="hm-sec"><b>Przegląd szkoły</b></div><div class="grid grid-cols-2 gap-2"><button class="gh" onclick="go('gr')">${ic('gr')} Oceny i klasyfikacja</button><button class="gh" onclick="go('at')">${ic('at')} Frekwencja</button><button class="gh" onclick="go('cl')">${ic('cl')} Klasy i uczniowie</button><button class="gh" onclick="go('pl')">${ic('pl')} Plany lekcji</button><button class="gh" onclick="go('bh')">Zachowanie</button><button class="gh" onclick="go('ad')">${ic('ad')} Administracja</button></div></div>`:''}${evs.length?sec('Nadchodzące wydarzenia','pl','Plan')+`<div class="hm-c">${evRows(evs,!pup)}</div>`:''}
    ${j.count?`<div class="hm-c"><div class="flex items-center justify-between"><div><b class="text-lg">${j.count}</b> usprawiedliwień do rozpatrzenia</div><button class="btn sm" onclick="go('js')">Przejdź</button></div></div>`:''}
    ${pup?sec('Oceny'+(me.role==='parent'?' - '+esc(nm(stu)):''),'gr')+(gc?`<div class="hm-row">${gc}</div>`:'<div class="hm-c mu text-sm">Brak ocen.</div>'):''}
    ${pup&&(ab.data||[]).length?sec('Frekwencja - ostatnie dni','at','Cała')+`<div class="hm-c">${ab.data.map(x=>`<div class="hm-li"><b>${fdl(x.date)} · lekcja ${x.lesson_no}</b><span>${AS[x.status]}</span></div>`).join('')}</div>`:''}
@@ -1556,7 +1557,7 @@ V.ad=async()=>{
   if(g)return `<div class="mb-3"><button class="gh sm" onclick="adGrp=null;rr()">${ic('back')} Administracja</button></div><h2 class="text-lg font-bold mb-3">${g.t}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${g.items.map(x=>tile(`adTab='${x[0]}';rr()`,x[1],x[2])).join('')}</div>`;
   const n=k=>Object.values(P).filter(p=>p.role===k).length,
    ds={usr:`${n('teacher')+n('director')} pracowników · ${n('student')} uczniów · ${n('parent')} rodziców`,cls:`${C.length} klas · ${SUB.length} przedmiotów · ${TB.length} podręczników`,pln:'Plan, zastępstwa, dzwonki, dni wolne'};
-  return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${ADG.map(x=>tile(`adGrp='${x.k}';rr()`,x.i,x.t,ds[x.k])).join('')}${tile("adTab='allgr';rr()",'book','Wszystkie oceny','Podgląd ocen z całej szkoły')}${tile("adTab='tpa';rr()",'book','Tematy i frekwencja','Wpisy nauczycieli z całej szkoły')}</div>`;
+  return `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${ADG.map(x=>tile(`adGrp='${x.k}';rr()`,x.i,x.t,ds[x.k])).join('')}${tile("adTab='allgr';rr()",'book','Oceny i klasyfikacja','Oceny bieżące, semestralne i roczne')}${tile("adTab='gradeAudit';rr()",'cal','Rejestr ocen i poprawek','Autor, dokładny czas i historia zmian')}${tile("adTab='tpa';rr()",'book','Tematy i frekwencja','Wpisy nauczycieli z całej szkoły')}</div>`;
 };
 const AD={};
 const pageN=async(mk,max)=>{let all=[];for(let i=0;i<max;i++){const r=await mk().range(i*1000,i*1000+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break}return all};
@@ -1988,11 +1989,39 @@ const plgGo=i=>{const x=PLGR[i];if(!x)return;if(x.class_id&&byId(C,x.class_id))p
 let tpaD=null,tpaC='all',TPAD={};
 const pageAll=async mk=>{let all=[],from=0;for(;;){const r=await mk().range(from,from+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000}return all};
 let agT='';
+AD.gradeAudit=async back=>{
+  if(!dir())return pn('Rejestr ocen','<p class="em">Brak dostępu.</p>',back,'cal');
+  let rows;
+  try{rows=await pageAll(()=>sb.from('grade_audit_log').select('*').order('occurred_at',{ascending:false}))}
+  catch(e){return pn('Rejestr ocen i poprawek',`<p class="em">Rejestr audytowy nie jest jeszcze skonfigurowany.</p><p class="text-sm mu">Uruchom plik <b>dziennik/grade-audit.sql</b> w Supabase → SQL Editor. Rejestr zacznie zapisywać zdarzenia od chwili instalacji.</p><p class="text-xs mu">${esc(e.message||e)}</p>`,back,'cal')}
+  const classes=[...C].sort((a,b)=>a.name.localeCompare(b.name,'pl',{numeric:true}));
+  const body=rows.map(x=>{
+    const data=x.after_data||x.before_data||{},before=x.before_data||{},after=x.after_data||{},teaching=T.find(t=>t.id===data.teaching_id),
+      period=data.term==='1'?'I półrocze':data.term==='2'?'II półrocze':data.term==='y'?'Roczna':(data.created_at?`Okres ${sem(data)}`:'-'),
+      kind=data.term?(data.kind==='final'?'Ocena końcowa':'Proponowana'): 'Ocena bieżąca',
+      from=before.value??'',to=after.value??'',value=x.operation==='DELETE'?from:x.operation==='UPDATE'&&from!==to?`${from||'-'} → ${to||'-'}`:(to||from||'-'),
+      className=cn(ST[data.student_id]?.class_id),text=`${nm(data.student_id)} ${className} ${sn(teaching?.subject_id)} ${nm(x.actor_id)} ${value} ${data.comment||''} ${period} ${kind}`.toLowerCase(),
+      action={INSERT:'Dodano',UPDATE:'Zmieniono',DELETE:'Usunięto'}[x.operation]||x.operation;
+    return `<tr class="audit-row" data-class="${esc(ST[data.student_id]?.class_id||'')}" data-q="${esc(text)}"><td style="white-space:nowrap">${fdt(x.occurred_at)}</td><td><b>${esc(nm(data.student_id))}</b><div class="text-xs mu">kl. ${esc(className)}</div></td><td>${esc(sn(teaching?.subject_id))}<div class="text-xs mu">${esc(nm(teaching?.teacher_id))}</div></td><td>${esc(kind)} · ${esc(period)}</td><td><b>${esc(String(value))}</b>${data.weight?`<div class="text-xs mu">waga ${esc(data.weight)}</div>`:''}${data.comment?`<div class="text-xs mu">${esc(data.comment)}</div>`:''}${data.replaces?'<div class="text-xs mu">poprawa wcześniejszej oceny</div>':''}</td><td>${esc(action)}</td><td>${esc(nm(x.actor_id||data.author_id))}</td></tr>`
+  }).join('');
+  return pn('Rejestr ocen i poprawek',`<div class="grid md:grid-cols-2 gap-3 mb-3"><div><label class="lb">Klasa</label><select class="inp" id="gaClass" onchange="auditFilter()"><option value="">Wszystkie klasy</option>${classes.map(c=>`<option value="${esc(c.id)}">Klasa ${esc(c.name)}</option>`).join('')}</select></div><div><label class="lb">Szukaj ucznia, nauczyciela, przedmiotu lub oceny</label><input class="inp" id="gaSearch" type="text" oninput="auditFilter()" placeholder="Wpisz frazę…"></div></div>${tbl(['Wpisano','Uczeń','Przedmiot · nauczyciel','Rodzaj i okres','Wartość','Zdarzenie','Wprowadził(a)'],rows.length?rows:['<tr><td colspan="7" class="em">Brak zapisów w rejestrze.</td></tr>'],'audit-table')}`,back,'cal')
+};
+function auditFilter(){const c=$('#gaClass')?.value||'',q=($('#gaSearch')?.value||'').trim().toLowerCase();$$('.audit-row').forEach(r=>r.style.display=(!c||r.dataset.class===c)&&(!q||r.dataset.q.includes(q))?'':'none')}
 AD.allgr=async back=>{if(!dir())return '';
   const t=T.find(x=>x.id===agT),opts=T.map(x=>[x.id,cn(x.class_id)+' · '+sn(x.subject_id)+' · '+nm(x.teacher_id)]).sort((a,b)=>a[1].localeCompare(b[1],'pl',{numeric:true}));
   let body='<p class="em">Wybierz klasę i przedmiot.</p>';
-  if(t){const {data,error}=await sb.from('grades').select('*').eq('teaching_id',t.id).order('created_at');if(error)throw error;
-    body=tbl(['Uczeń','Okres 1','Średnia','Okres 2','Średnia','Średnia roczna'],classStudents(t.class_id).map(p=>{const a=data.filter(g=>g.student_id===p.id),x=a.filter(g=>sem(g)===1),y=a.filter(g=>sem(g)===2);return `<tr><td><b>${esc(ln(p.id))}</b></td><td>${chips(x)}</td><td>${fa(wavg(x))}</td><td>${chips(y)}</td><td>${fa(wavg(y))}</td><td>${fa(wavg(a))}</td></tr>`}))}
+  if(t){
+    const [grades,terms]=await Promise.all([
+      pageAll(()=>sb.from('grades').select('*').eq('teaching_id',t.id).order('created_at')),
+      pageAll(()=>sb.from('term_grades').select('*').eq('teaching_id',t.id).order('term').order('kind'))
+    ]);
+    grades.forEach(g=>GR[g.id]=g);
+    const termValue=(student,term,kind)=>terms.find(x=>x.student_id===student&&x.term===term&&x.kind===kind);
+    body=tbl(['Uczeń','Okres 1','Średnia','Propon.','Ocena','Okres 2','Średnia','Propon.','Ocena','Roczna','Średnia'],classStudents(t.class_id).map(p=>{
+      const a=grades.filter(g=>g.student_id===p.id),x=a.filter(g=>sem(g)===1),y=a.filter(g=>sem(g)===2),q=(per,k)=>{const z=termValue(p.id,per,k);return z?`<span title="Wprowadził(a): ${esc(nm(z.author_id))}${z.created_at||z.updated_at?` · ${fdt(z.updated_at||z.created_at)}`:''}">${esc(z.value)}</span>`:'-'};
+      return `<tr><td><b>${esc(ln(p.id))}</b></td><td>${chips(x)}</td><td>${fa(wavg(x))}</td><td>${q('1','proposed')}</td><td><b>${q('1','final')}</b></td><td>${chips(y)}</td><td>${fa(wavg(y))}</td><td>${q('2','proposed')}</td><td><b>${q('2','final')}</b></td><td>${q('y','final')}</td><td>${fa(wavg(a))}</td></tr>`}))
+      +pn('Wpisy ocen semestralnych i rocznych',terms.length?tbl(['Uczeń','Okres','Rodzaj','Ocena','Wprowadził(a)','Data wpisu'],terms.slice().sort((a,b)=>ln(a.student_id).localeCompare(ln(b.student_id),'pl')||a.term.localeCompare(b.term)||a.kind.localeCompare(b.kind)).map(z=>`<tr><td><b>${esc(ln(z.student_id))}</b></td><td>${z.term==='1'?'I półrocze':z.term==='2'?'II półrocze':'Roczna'}</td><td>${z.kind==='final'?'Końcowa':'Proponowana'}</td><td><b>${esc(z.value)}</b></td><td>${esc(nm(z.author_id))}</td><td style="white-space:nowrap">${z.updated_at||z.created_at?fdt(z.updated_at||z.created_at):'<span class="mu">brak znacznika czasu</span>'}</td></tr>`)):'<p class="em">Brak ocen semestralnych.</p>');
+  }
   return `<div class="mb-3">${back}</div>`+pn('Wszystkie oceny',`<div class="mb-3">${dd('agt',opts,agT,{ph:'Wybierz…',on:k=>{agT=k;rr()}})}</div>`+body)};
 AD.tpa=async back=>{
   if(!tpaD)tpaD=isoL(new Date());
@@ -2155,7 +2184,7 @@ function saveGrade(stu,gid,cor){
 function gDet(id){const g=GR[id];if(!g)return;const t=T.find(x=>x.id===g.teaching_id),ok=/^[1-6][+-]?$/.test(g.value),rp=g.replaced_by&&GR[g.replaced_by],rs=g.replaces&&GR[g.replaces],can=staff()&&(dir()||g.author_id===me.id);
   modal(`<div class="box"><h3 class="mh">Ocena <span class="gc lg ${ok?gcls(g.value):'g0'}" style="margin:0">${esc(g.value)}</span></h3><dl class="dl"><dt>Przedmiot</dt><dd>${esc(sn(t?.subject_id))}</dd><dt>Uczeń</dt><dd>${esc(nm(g.student_id))}</dd><dt>Waga</dt><dd>${g.weight}</dd><dt>Za co</dt><dd>${esc(g.comment||'-')}</dd><dt>Wystawił(a)</dt><dd>${esc(nm(g.author_id))}</dd><dt>Data</dt><dd>${fd(g.created_at)}</dd>
    ${g.replaced_by?`<dt>Status</dt><dd>poprawiona${rp?' oceną '+esc(rp.value):''} (nie liczy się do średniej)</dd>`:''}${g.replaces?`<dt>Poprawa</dt><dd>poprawia ${rs?'ocenę '+esc(rs.value):'wcześniejszą ocenę'}</dd>`:''}</dl>
-   <div class="flex gap-2 justify-end mt-4 flex-wrap">${can&&!g.replaced_by?`<button class="gh" onclick="closeModal();gradeModal('${g.student_id}','','${id}')">${ic('plus')} Popraw ocenę</button>`:''}${can?`<button class="gh" onclick="closeModal();gradeModal('${g.student_id}','${id}')">${ic('edit')} Edytuj</button><button class="gh red" onclick="delGrade('${id}')">${ic('trash')} Usuń</button>`:''}<button class="btn" onclick="closeModal()">Zamknij</button></div></div>`)}
+   <div class="flex gap-2 justify-end mt-4 flex-wrap">${can&&!g.replaced_by?`<button class="gh" onclick="closeModal();gradeModal('${g.student_id}','','${id}')">${ic('plus')} ${g.replaces?'Dodaj kolejną poprawę':'Popraw ocenę'}</button>`:''}${can?`<button class="gh" onclick="closeModal();gradeModal('${g.student_id}','${id}')">${ic('edit')} Edytuj</button><button class="gh red" onclick="delGrade('${id}')">${ic('trash')} Usuń</button>`:''}<button class="btn" onclick="closeModal()">Zamknij</button></div></div>`)}
 function saveGrades(){const rows=[],d=FV.bd,td=isoL(new Date());
   for(const i of $$('.ni')){const x=i.value.trim().replace(',','.').toUpperCase();if(!x)continue;
     if(!/^([1-6][+-]?|[+-]|NB|BP|\d+(\.\d+)?\/\d+(\.\d+)?|\d+(\.\d+)?%)$/.test(x))return warn(`Niepoprawna wartość „${x}” (dozwolone: 1-6 z +/-, samo + lub -, NB, BP, np. 18/20, 85%).`);
@@ -2472,7 +2501,6 @@ moreSheet=function(){
 })();
 </script>
 <script>
-/* === Wiadomości: kategorie > podkategorie > osoby === */
 const mtKeys=()=>new Set(FV.to||[]);
 const mtCls=p=>p.role==='student'?[ST[p.id]?.class_id]:p.role==='parent'?PC.filter(r=>r.parent_id===p.id).map(r=>ST[r.student_id]?.class_id):[];
 const mtHr=()=>C.filter(c=>c.homeroom_teacher_id&&c.homeroom_teacher_id!==me.id).map(c=>'p:'+c.homeroom_teacher_id);
@@ -2504,7 +2532,6 @@ function compose(){
    <div class="mt-2"><span class="lb">Wyślij kopię do:</span>${ck('cc_dir',false,'Dyrekcji')}${ck('cc_home',false,'Wychowawcy')}</div>
    <label class="lb mt-3">Temat</label><input type="text" id="sub" value="${esc(p0.subject||'')}"><label class="lb mt-3">Treść</label>${tbar('body')}<textarea id="body" rows="9">${esc(p0.body||'')}</textarea><button class="btn mt-3" onclick="sendMsg()">Wyślij wiadomość</button>`,'','edit')}
 
-/* === Zachowanie: ocena proponowana i ocena (wychowawca), propozycja systemu === */
 ICO.bh=ICO.gr;
 const BH=['wzorowe','bardzo dobre','dobre','poprawne','nieodpowiednie','naganne'];
 let bhC='',bhT='1',BHX={};
