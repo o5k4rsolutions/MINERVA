@@ -2,10 +2,10 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101C2C">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E2A78">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Minerva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>Minerva — Dziennik szkolny</title>
+<title>Dziennik - Minerva</title>
 <meta name="claude:search" content="Dziennik elektroniczny Minerva: aplikacja webowa dla szkoły (logowanie przez Supabase) z planem lekcji, frekwencją, ocenami, zachowaniem, wiadomościami, wycieczkami i zastępstwami nauczycieli. Wygląda i działa jak aplikacja mobilna szkolnego dziennika (podobna do e-dziennik/VULCAN).">
 <link rel="icon" href="https://dziennik-minerva.pages.dev/themes/icon-dark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><meta name="color-scheme" content="light">
@@ -207,7 +207,7 @@ tbody tr:nth-child(even) td{background:#fafbfd}tbody tr:hover td{background:#fff
  .seg{display:flex;width:100%;flex-wrap:wrap}.seg button{flex:1 1 auto;min-height:40px;padding:.4rem .7rem}
  #sg_brush{flex-wrap:nowrap;overflow-x:auto}#sg_brush button{flex:0 0 auto;white-space:nowrap}
  table.rt td[style*="nowrap"]{white-space:normal!important}table.rt td .btn,table.rt td .gh{margin:.15rem .25rem .15rem 0}
- button[onclick*="print"]{display:none!important}
+ 
  .lsn .lk{display:inline-flex;align-items:center;min-height:36px;padding:0 .85rem;margin-top:.45rem;border-radius:999px;background:#fff;border:1px solid #cbd3e1;text-decoration:none;font-size:.8rem}
  .lsn .lt{text-align:left}
  #modal .box:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#d5dbe7;margin:-.4rem auto .9rem}
@@ -727,6 +727,32 @@ tbody tr:nth-child(even) td{background:#fbfcfe}
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<style>
+#pdfbox{position:fixed;inset:0;z-index:600;background:#0b1030aa;display:flex;align-items:center;justify-content:center;padding:16px}
+#pdfbox>div{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:360px;display:grid;gap:10px}
+#pdfbox h3{margin:0;font-weight:800}#pdfbox .btn,#pdfbox .gh{justify-content:center;min-height:46px}
+#mh{display:none}
+@media(min-width:768px){
+ body{background:#fff!important}.side,.top{display:none!important}#mh{display:block;color:#fff}
+ main#main{max-width:1180px;margin:0 auto;padding:28px 24px!important}
+ .mbar{background:#767374;display:flex;justify-content:flex-end;flex-wrap:wrap;padding:0 max(24px,calc(50% - 566px))}
+ .mbar summary,.mbar>button{list-style:none;cursor:pointer;color:#fff;background:none;border:0;padding:8px 10px;font-size:1.05rem}
+ .mbar summary::-webkit-details-marker{display:none}.mbar>button{font-weight:700}
+ .mbar details{position:relative}.mbar details>div{position:absolute;right:0;top:100%;z-index:60;background:#fff;border:1px solid var(--ln);box-shadow:0 8px 24px #0003;min-width:220px}
+ .mbar details button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 14px;color:var(--tx)}.mbar details button:hover{background:#eef1f6}
+ .mhero{background:radial-gradient(ellipse 260px 120px at 76% 85%,#4aa0ac99,transparent),linear-gradient(105deg,#2c4a6e,#1b2a7a 35%,#1d3170 55%,#31687f 80%,#1b2a7a);padding:8px max(24px,calc(50% - 566px)) 14px}
+ .minfo{text-align:right;font-size:.8rem}
+ .mrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:8px}.mrow img{height:64px}
+ .mics{display:flex;gap:18px}.mics button{background:none;border:0;color:#fff;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px;position:relative}
+ .mics i{width:56px;height:56px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:2px 3px 0 #0006}
+ .mics i .ic{width:30px;height:30px}.mics button.on{font-weight:800}.mics button.on i{box-shadow:0 0 0 3px var(--am)}
+ .mics em{position:absolute;top:-2px;right:2px;background:#dc2626;border-radius:99px;font-style:normal;font-size:.7rem;padding:0 6px}
+ .wit h2{font-size:2.4rem;font-weight:800;margin:0}.wit p{margin:0 0 36px;font-size:1.15rem}
+ .plc{border:2px solid #555;border-radius:10px;box-shadow:3px 3px 0 #bbb;padding:18px;min-height:320px}
+ .plc header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid #555;padding-bottom:12px;margin-bottom:12px}
+ .plc h3{font-size:1.6rem;margin:0}.plc header button{background:#213a5e;color:#fff;border:0;border-radius:8px;padding:9px 16px;box-shadow:3px 3px 0 #bbb}
+}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -742,6 +768,7 @@ window.offShow=function(){o.classList.add('on')};
 </script>
 <div id="splash"><div class="lg"><img src="themes/logo-horizontal-white.svg" alt="Minerva" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg'}"></div><div class="sp" role="status" aria-label="Ładowanie"></div><div class="ver">Wersja 6.6</div></div>
 <script>document.getElementById('splash').classList.add('on')</script>
+<div id="mh"></div>
 <div class="md:flex min-h-screen">
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
   <div class="p-4"><img src="https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg" class="h-10 w-auto max-w-full" alt="Minerva"></div>
@@ -751,7 +778,7 @@ window.offShow=function(){o.classList.add('on')};
 <div class="flex-1 min-w-0">
   <div class="top bg-white border-b sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-3" style="border-color:var(--ln)">
     <h1 id="ptitle" class="font-extrabold text-xl truncate" style="color:var(--in)"></h1>
-    <div class="flex items-center gap-3"><button class="mx-search-trigger" type="button" onclick="mxSearchOpen()" aria-label="Szukaj w dzienniku"><span>⌕</span><span class="mx-search-label">Szukaj w dzienniku</span><kbd>Ctrl K</kbd></button><span id="live" class="text-xs mu hidden sm:inline"></span><button id="rfi" class="mu" title="Odśwież dane" onclick="refresh()" style="background:none;border:0"></button><div id="quick" class="flex gap-2"></div><div id="fs" class="hidden sm:flex items-end gap-1" title="Rozmiar tekstu"><button onclick="setFs(0)" style="font-size:.85rem">A</button><button onclick="setFs(1)" style="font-size:1.1rem">A</button><button onclick="setFs(2)" style="font-size:1.4rem">A</button></div><button class="gh sm ddb" id="um" onclick="userMenu(this)" style="width:auto;min-height:0"></button></div>
+    <div class="flex items-center gap-3"><span id="live" class="text-xs mu hidden sm:inline"></span><button id="rfi" class="mu" title="Odśwież dane" onclick="refresh()" style="background:none;border:0"></button><div id="quick" class="flex gap-2"></div><div id="fs" class="hidden sm:flex items-end gap-1" title="Rozmiar tekstu"><button onclick="setFs(0)" style="font-size:.85rem">A</button><button onclick="setFs(1)" style="font-size:1.1rem">A</button><button onclick="setFs(2)" style="font-size:1.4rem">A</button></div><button class="gh sm ddb" id="um" onclick="userMenu(this)" style="width:auto;min-height:0"></button></div>
   </div>
   <main id="main" class="p-4 md:p-6 max-w-6xl"></main>
 </div></div>
@@ -897,6 +924,7 @@ const VAPID_PUBLIC='BFzB73CnY6gOL-w3OD6Zvl-GmLjzeWPTMUC_ArcFolIjOomzdAsLLClNUV-c
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),ANDR=/android/i.test(navigator.userAgent);
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const MOBILE=IOS||ANDR||(matchMedia('(pointer:coarse)').matches&&innerWidth<=900);
+const PHONE=MOBILE&&Math.min(screen.width,screen.height)<600;
 const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 if(window.visualViewport){const vv=window.visualViewport,updKbh=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kbh',kb+'px')};vv.addEventListener('resize',updKbh);vv.addEventListener('scroll',updKbh);updKbh()}
 let deferredInstall=null;
@@ -906,7 +934,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const PREFK=[['grades','Nowe oceny'],['attendance','Nieobecności i spóźnienia'],['messages','Nowe wiadomości'],['announcements','Nowe ogłoszenia'],['notes','Uwagi i pochwały'],['plan','Zmiany w planie lekcji'],['justifications','Usprawiedliwienia']];
 function pwaInit(){
   const t=new URLSearchParams(location.search).get('tab');if(t&&t!==tab&&['gr','at','msg','ann','nt','pl','js','ps','ad','cl','bh','pr'].includes(t))go(t);
-  if(MOBILE&&!STANDALONE)installSheet(false)}
+  if(PHONE&&!STANDALONE)installSheet(false)}
 function installSheet(force){
   if(!force){try{if(Date.now()<+localStorage.getItem('instHide'))return}catch{}}
   const sh='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
@@ -1879,18 +1907,20 @@ function addOff(){const a=FV.od,b=FV.od2||a,nmv=v('odn').trim();if(!a||!nmv)retu
   const rows=[];for(let d=new Date(a+'T12:00');isoL(d)<=b&&rows.length<200;d=addD(d,1))if(d.getDay()%6)rows.push({school_id:me.school_id,date:isoL(d),name:nmv});
   if(!rows.length)return warn('W tym zakresie nie ma dni roboczych.');act(sb.from('days_off').upsert(rows,{onConflict:'school_id,date'}),reload,'Dodano dni wolne: '+rows.length)}
 const delOff=async id=>await ask('Usunąć ten dzień wolny?','Usuń')&&act(sb.from('days_off').delete().eq('id',id),reload,'Usunięto');
-function pdfWin(){let w=null;try{w=window.open('','_blank')}catch(e){}
-  if(w)try{w.document.write(`<!doctype html><title>Generowanie dokumentu…</title><style>
-    html,body{height:100%;margin:0;background:#11142b;display:flex;align-items:center;justify-content:center;font-family:Poppins,Helvetica,Arial,sans-serif;color:#fff}
-    .pld{display:flex;flex-direction:column;align-items:center;gap:1.1rem}
-    .pld .sp{width:46px;height:46px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#fff;animation:pldr .8s linear infinite}
-    .pld p{font-size:1rem;font-weight:600;letter-spacing:.2px;opacity:.9}
-    @keyframes pldr{to{transform:rotate(360deg)}}
-  </style><div class="pld"><div class="sp"></div><p>Ładowanie dokumentu…</p></div>`)}catch(e){}
-  return w}
+function pdfWin(){return null}
 function pdfLoading(on){let d=$('#pdfld');if(on){if(!d){d=document.createElement('div');d.id='pdfld';d.innerHTML='<div class="sp"></div><p>Ładowanie dokumentu…</p>';d.style.cssText='position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;background:#11142bcc;backdrop-filter:blur(3px);color:#fff;font-family:Poppins,Helvetica,Arial,sans-serif';const sp=d.querySelector('.sp');sp.style.cssText='width:46px;height:46px;border-radius:50%;border:4px solid #ffffff33;border-top-color:#fff;animation:pldr .8s linear infinite';d.querySelector('p').style.cssText='font-size:1rem;font-weight:600;opacity:.9';if(!$('#pldk')){const st=document.createElement('style');st.id='pldk';st.textContent='@keyframes pldr{to{transform:rotate(360deg)}}';document.head.appendChild(st)}document.body.appendChild(d)}}
   else if(d)d.remove()}
-function pdfShow(doc,w){const u=URL.createObjectURL(doc.output('blob'));if(w&&!w.closed)w.location.href=u;else{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+function pdfShow(doc){
+  const blob=doc.output('blob'),url=URL.createObjectURL(blob),file=new File([blob],'dziennik-wydruk.pdf',{type:'application/pdf'});
+  const d=document.createElement('div');d.id='pdfbox';
+  d.innerHTML=`<div><h3>Dokument PDF jest gotowy</h3><button class="btn" data-a="p">Drukuj</button><a class="gh" href="${url}" download="${file.name}">Pobierz PDF</a><button class="gh" data-a="x">Zamknij</button></div>`;
+  d.onclick=e=>{const a=e.target.dataset.a;
+    if(a==='x'){d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+    if(a==='p'){
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});
+      else{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;border:0';
+        f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){window.open(url,'_blank')}};f.src=url;document.body.appendChild(f)}}};
+  document.body.appendChild(d)}
 async function mkPdf(o){
   const F=await prnFonts(),{jsPDF}=window.jspdf,doc=new jsPDF({orientation:o.land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
   Object.keys(F).forEach(k=>{doc.addFileToVFS(k+'.ttf',F[k]);doc.addFont(k+'.ttf',k,'normal')});
@@ -2499,9 +2529,30 @@ const legend=()=>`<div class="pnl np"><span><i class="g"></i>obecność sprawdzo
 if(typeof supabase==='undefined'){offShow()}
 addEventListener('unhandledrejection',e=>{if(!navigator.onLine)offShow()});
 var GATE=false;
-if(MOBILE&&!STANDALONE){GATE=true;const g=document.getElementById('gate'),sh='<svg class="sv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
+if(PHONE&&!STANDALONE){GATE=true;const g=document.getElementById('gate'),sh='<svg class="sv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
   const draw=()=>{document.getElementById('gst').innerHTML=(IOS?`<ol><li>Otwórz tę stronę w <b>Safari</b>.</li><li>Stuknij <b>Udostępnij</b> ${sh} na pasku.</li><li>Wybierz <b>„Dodaj do ekranu początkowego”</b>.</li><li>Uruchom <b>Dziennik Minerva</b> z ikony.</li></ol>`:`${deferredInstall?`<button type="button" onclick="doInstall()">Zainstaluj aplikację</button>`:''}<ol><li>Stuknij menu przeglądarki <b>⋮</b>.</li><li>Wybierz <b>„Zainstaluj aplikację”</b> lub <b>„Dodaj do ekranu głównego”</b>.</li><li>Uruchom <b>Dziennik Minerva</b> z ikony.</li></ol>`)};
   draw();addEventListener('beforeinstallprompt',()=>setTimeout(draw,0));g.classList.add('on');document.getElementById('splash')&&(document.getElementById('splash').style.display='none')}
+let lastLog='';
+sb.auth.getSession().then(r=>{const t=r.data.session?.user?.last_sign_in_at;if(t)lastLog=new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})}).catch(()=>{});
+function header(){
+  const st=staff(),home=dir()||(st&&isHome()),b=(k,l)=>`<button onclick="go('${k}')">${l}</button>`,
+   dd_=(l,h)=>`<details name="mm"><summary>${l}</summary><div>${h}</div></details>`,
+   dz=b('home','Start')+b('gr','Oceny')+b('at','Frekwencja')+b('pl','Plan lekcji')+b('nt','Uwagi i pochwały')+(me.role==='parent'||home?b('js','Usprawiedliwienia'):'')+(home?b('bh','Zachowanie')+b('cl','Moja klasa'):''),
+   tools=b('msg','Wiadomości')+b('ann','Ogłoszenia')+(home?b('pr','Wydruki'):''),
+   set=`<button onclick="setFs(0)">Tekst normalny</button><button onclick="setFs(1)">Tekst większy</button><button onclick="setFs(2)">Tekst największy</button>`+b('ps','Powiadomienia'),
+   icons=[[st?'at':'pl','Lekcja','M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4'],['gr','Oceny','M6 4h12v16H6zM9 2v4M15 2v4M14 9h-4v4h3a2 2 0 010 4h-3'],['msg','Wiadomości','M3 6h18v12H3zM3 7l9 7 9-7'],['ann','Ogłoszenia','M3 10v4h4l10 5V5L7 10zM20 9v6'],['pl','Terminarz','M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2']];
+  $('#mh').innerHTML=`<div class="mbar">${dd_('Dziennik',dz)}${dd_('Narzędzia',tools)}${dir()?dd_('Organizacja szkoły',b('ad','Administracja')):''}${dd_('Ustawienia',set)}<button onclick="logout()">Wyloguj się</button></div>
+  <div class="mhero"><div class="minfo">${lastLog?`Ostatnie logowanie: <b>${lastLog}</b>, `:''}Zalogowano: <b>${esc(nm(me.id))} (${{director:'Dyrektor',teacher:'Nauczyciel',parent:'Rodzic',student:'Uczeń'}[me.role]||''})</b></div>
+  <div class="mrow"><img src="https://dziennik-minerva.pages.dev/themes/logo-horizontal-white.svg" alt="Minerva"><div class="mics">${icons.map(([k,l,p])=>`<button class="${tab===k&&l!=='Terminarz'?'on':''}" onclick="go('${k}')"><i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${p}"/></svg></i>${l}${dots[k]?`<em>${dots[k]}</em>`:''}</button>`).join('')}</div></div></div>`}
+document.addEventListener('click',e=>{document.querySelectorAll('.mbar details[open]').forEach(d=>{if(!d.contains(e.target)||e.target.tagName==='BUTTON')d.open=false})});
+const nav0=nav;nav=function(){nav0();header()};
+const home0=V.home;
+V.home=async()=>{
+  if(isM())return home0();
+  const pup=!staff(),cid=pup?ST[me.role==='student'?me.id:sid]?.class_id:null,now=new Date(),wd=now.getDay(),hd=hol(now),mt=T.filter(t=>t.teacher_id===me.id).map(t=>t.id);
+  const r=wd>=1&&wd<=5&&!hd?await sb.from('timetable').select('*').eq('weekday',wd):{data:[]};if(r.error)throw r.error;
+  const les=hd?[]:entries(r.data,mon(now),x=>x.d===isoL(now)&&(pup?x.class_id===cid:mt.includes(x.teaching_id)||x.sub===me.id)).sort((x,y)=>x.n-y.n);
+  return `<div class="wit"><h2>Witaj, ${esc(nm(me.id).split(' ')[0])}!</h2><p>${esc(school)}</p></div><section class="plc"><header><h3>Dzisiejszy plan lekcji</h3><button onclick="go('pl')">Przejdź do swojego planu lekcji</button></header>${les.length?hmRows(les,pup,now,true):`<p class="mu">${hd?esc(hd):'Dziś nie masz lekcji w planie.'}</p>`}</section>`};
 if(!(typeof GATE!=='undefined'&&GATE))init();
 </script>
 <script>
@@ -2619,75 +2670,6 @@ create policy bh_write on public.behavior_grades for all using (
 const _grB=V.gr;V.gr=async()=>{const h=await _grB();if(staff()||!sid)return h;
   try{const r=await sb.from('behavior_grades').select('*').eq('student_id',sid);if(r.error||!r.data.length)return h;const g=(t,k)=>r.data.find(x=>x.term===t&&x.kind===k)?.value||'-';
    return h+pn('Zachowanie',tbl(['Okres','Proponowana','Ocena'],[['1','Półrocze I'],['2','Półrocze II'],['y','Rok']].map(([t,l])=>`<tr><td>${l}</td><td>${g(t,'proposed')}</td><td><b>${g(t,'final')}</b></td></tr>`)),'','gr')}catch(e){return h}};
-</script>
-
-
-<style id="minerva-rebuild">
-:root{--in:#173b43;--am:#d4f06a;--bg:#f4f5f1;--ln:#e1e6df;--mu:#69766f;--tx:#172824;--mx-deep:#101c2c;--mx-teal:#1f5960;--mx-lime:#d4f06a;--mx-paper:#fbfcf8;--mx-shadow:0 12px 36px rgba(24,49,42,.07)}
-html{background:var(--bg)}body{font-family:'Figtree','Inter',sans-serif;background:var(--bg);color:var(--tx);letter-spacing:-.012em}
-.side{background:var(--mx-deep)!important;color:#f5f7f1;border-right:1px solid #263747;width:264px!important}
-.side .p-4:first-child{padding:26px 24px 18px!important}.side .p-4 img{height:34px!important;filter:grayscale(1) brightness(0) invert(1);opacity:.94}
-.side>div:nth-child(2){padding:15px 22px 22px!important;border-bottom:1px solid #ffffff17!important;margin:0 12px 14px!important}
-.side #ptl{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#a6b8b2;font-weight:800}.side #pnm{font-size:17px;font-weight:800;margin-top:7px;color:#fff}.side #pcl{margin-top:4px;color:#a7b6b0!important}
-.side .nv{width:calc(100% - 24px)!important;margin:3px 12px!important;border-radius:12px!important;padding:12px 14px!important;color:#b9c8c1!important;font-size:14px!important;border:0!important;gap:12px!important}
-.side .nv .ic{width:19px!important;height:19px!important;opacity:.85}.side .nv.on{background:#d4f06a!important;color:#14251f!important;box-shadow:0 8px 20px #0002}.side .nv.on .ic{color:#14251f!important}.side .nv:hover:not(.on){background:#ffffff0d!important;transform:translateX(2px)}
-.ng{padding:18px 24px 6px!important;color:#748981!important;text-transform:uppercase;letter-spacing:.14em;font-size:10px!important}
-.top{height:76px!important;background:#f9faf6!important;border-bottom:1px solid var(--ln)!important;padding:0 34px!important;box-shadow:none!important}
-#ptitle{font-size:22px!important;letter-spacing:-.04em;color:#172824!important}.top .qk{border-radius:12px!important;width:40px;height:40px;background:#fff!important;color:#214a4b!important;border-color:#e1e7df!important}
-#um{border-radius:13px!important;border-color:#e1e7df!important;background:#fff!important;color:#1b3834!important;padding:6px 10px!important;min-height:42px!important}
-main#main{max-width:1440px!important;padding:32px 38px 70px!important}
-.pn,.hm-c{background:var(--mx-paper)!important;border:1px solid var(--ln)!important;border-radius:20px!important;box-shadow:var(--mx-shadow)!important;overflow:hidden}
-.ph{padding:17px 21px!important;background:#f9faf6!important;border-bottom:1px solid var(--ln)!important}.ph h3{color:#183d3b!important;font-size:15px!important;letter-spacing:-.02em}.ph h3 .ic{color:#8aa43b!important}.pb{padding:22px!important}
-.btn{background:#183e42!important;color:#fff!important;border-radius:12px!important;padding:10px 16px!important;font-weight:700!important}.btn:hover{background:#24575a!important}.btn.am{background:var(--mx-lime)!important;color:#182b25!important}.gh{border-radius:11px!important;border-color:#dbe3da!important;color:#244b47!important;background:#fff!important;padding:9px 13px!important}
-input[type=text],input[type=password],textarea,.inp,.ddb{border-radius:11px!important;border-color:#dce4db!important;background:#fff!important;color:#172824!important}
-.lb{color:#5d6e65!important;font-size:12px!important;letter-spacing:.02em}
-table th{background:#f2f5ef!important;color:#63746b!important}table td{border-color:#edf0e9!important}tbody tr:nth-child(even) td{background:#fbfcf9!important}tbody tr:hover td{background:#f2f7e9!important}
-.st div,.tile{border-radius:18px!important;border-color:#e1e7df!important;background:#fff!important;box-shadow:0 4px 16px #173b430b!important}.st b{color:#1b4c4a!important}.tile .ic{color:#557f5c!important}
-.tag{border-radius:8px!important}.av{background:#dce9d9!important;color:#204b42!important}
-.hm-head h2{color:#173b43!important}.hm-c{padding:19px 21px!important}.hm-h,.hm-sec b{color:#183d3b!important}.hm-g{border:1px solid #e1e7df!important;box-shadow:none!important;border-radius:16px!important}.hm-g .a b{color:#315e51!important}
-.gc{border-radius:9px!important}.seg{background:#edf1e9!important}.seg button.on{background:#fff!important;color:#1c4b46!important}
-#modal .box{border-radius:22px!important;box-shadow:0 24px 80px #10231e33!important}.toast{border-radius:13px!important}
-.mx-search-trigger{display:flex;align-items:center;gap:9px;border:1px solid #e0e6dd;background:#fff;color:#5e7067;border-radius:12px;padding:8px 11px;font:600 12px 'Figtree',sans-serif;min-width:220px;text-align:left}.mx-search-trigger>span:first-child{font-size:20px;line-height:14px;color:#315d52}.mx-search-trigger kbd{margin-left:auto;border:1px solid #e1e6df;border-radius:5px;padding:2px 5px;color:#89968e;font-size:10px;background:#f8faf6}
-.mx-task-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:18px}.mx-task{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #edf0e9}.mx-task:last-child{border:0}.mx-task input{width:19px;height:19px;accent-color:#315f52;margin-top:2px}.mx-task .mx-task-copy{flex:1;min-width:0}.mx-task.done .mx-task-copy strong{text-decoration:line-through;color:#89958d}.mx-task-copy strong{display:block;font-size:14px}.mx-task-copy small{display:block;color:#748179;font-size:12px;margin-top:4px}.mx-task-date{font-size:11px;font-weight:800;padding:5px 8px;border-radius:8px;background:#eef3e9;color:#45644a;white-space:nowrap}.mx-task-date.late{background:#fff0e9;color:#a54e2b}.mx-task-date.today{background:#f2f7d8;color:#526b20}
-.mx-task-side{background:#edf3e9;border-radius:16px;padding:18px}.mx-task-side h3{font-size:14px;font-weight:800;margin:0 0 8px;color:#244b40}.mx-task-side p{font-size:12px;line-height:1.55;color:#66776d;margin:0}
-.mx-task-empty{padding:30px 12px;text-align:center;color:#718078;font-size:13px}.mx-search-overlay{position:fixed;inset:0;z-index:10000;background:#0d1b20a8;backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:13vh 18px 20px}.mx-search-overlay.open{display:flex}.mx-search-box{width:min(620px,100%);background:#fbfcf8;border:1px solid #e0e7dc;border-radius:20px;box-shadow:0 28px 100px #06120f66;overflow:hidden}.mx-search-input{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid #e6ebe2}.mx-search-input input{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:17px!important;padding:4px!important}.mx-search-results{max-height:52vh;overflow:auto;padding:8px}.mx-search-result{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;background:transparent;text-align:left;border-radius:12px;color:#203a32}.mx-search-result:hover{background:#edf3e9}.mx-search-result .mx-sr-ic{width:34px;height:34px;border-radius:10px;background:#e8efe2;display:grid;place-items:center;color:#355d4d}.mx-search-result small{display:block;color:#839087;font-size:11px;margin-top:2px}.mx-search-foot{padding:10px 16px;border-top:1px solid #e6ebe2;color:#829087;font-size:11px;display:flex;justify-content:space-between}
-.mx-hero{background:#173b43;color:#f6f8ef;border-radius:22px;padding:25px 27px;margin-bottom:20px;position:relative;overflow:hidden}.mx-hero:after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;right:-65px;top:-150px;background:#d4f06a22;box-shadow:0 0 0 35px #d4f06a0c,0 0 0 70px #d4f06a08}.mx-hero .mx-kicker{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#c4d6c6;font-weight:800}.mx-hero h2{font-size:clamp(23px,3vw,34px);line-height:1.08;letter-spacing:-.045em;font-weight:800;margin:9px 0}.mx-hero p{color:#c6d4cc;font-size:13px;margin:0;max-width:520px}.mx-hero .mx-date{position:relative;z-index:1;margin-top:18px;font-size:12px;color:#d4f06a;font-weight:700}
-.mx-add-btn{border:0;background:#d4f06a;color:#173b43;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:800}
-@media(max-width:767px){.side{display:none!important}.top{height:60px!important;padding:0 15px!important}.mx-search-trigger{min-width:0;width:40px;height:40px;justify-content:center;padding:0}.mx-search-label,.mx-search-trigger kbd{display:none}main#main{padding:17px 14px calc(7rem + env(safe-area-inset-bottom))!important}.pn,.hm-c{border-radius:17px!important}.pb{padding:16px!important}.ph{padding:14px 16px!important}.mx-task-wrap{grid-template-columns:1fr}.mx-task-side{order:-1}.mx-hero{padding:22px 20px;border-radius:19px}.mx-hero h2{font-size:26px}#mnav{background:#fbfcf8!important;border-top:1px solid #e2e8df!important;box-shadow:0 -8px 30px #1728240d!important}#mnav .nv{color:#849188!important}#mnav .nv.on{color:#1e5148!important}#mnav .nv.on:before{background:#b8d85c!important}.top .qk{display:none!important}}
-@media(prefers-reduced-motion:reduce){.mx-search-overlay,.mx-search-box{animation:none!important}}
-</style>
-<div class="mx-search-overlay" id="mx-search" onclick="if(event.target===this)mxSearchClose()"><div class="mx-search-box" role="dialog" aria-modal="true" aria-label="Wyszukiwarka dziennika"><div class="mx-search-input"><span style="font-size:21px;color:#456b5c">⌕</span><input id="mx-search-q" type="text" placeholder="Szukaj modułu, osoby, przedmiotu…" autocomplete="off" oninput="mxSearchPaint(this.value)"><button class="gh sm" onclick="mxSearchClose()">Esc</button></div><div class="mx-search-results" id="mx-search-results"></div><div class="mx-search-foot"><span>Wybierz wynik, aby przejść do sekcji</span><span>Ctrl K · Esc</span></div></div></div>
-<script id="minerva-rebuild-app">
-/* Minerva Next: prywatny terminarz + wyszukiwarka globalna. Dane terminarza są lokalne dla konta i urządzenia. */
-const MX_NAV=[['home','Start','Panel główny'],['gr','Oceny','Dziennik'],['at','Frekwencja','Dziennik'],['pl','Plan lekcji','Dziennik'],['nt','Uwagi i pochwały','Dziennik'],['js','Usprawiedliwienia','Dziennik'],['bh','Zachowanie','Dziennik'],['cl','Moja klasa','Dziennik'],['pr','Wydruki','Dziennik'],['msg','Wiadomości','Komunikacja'],['ann','Ogłoszenia','Komunikacja'],['ad','Administracja','Szkoła'],['td','Moje zadania','Organizacja'],['ps','Powiadomienia','Konto']];
-const MX_TASK_KEY=()=>`minerva_tasks_v1_${me?.id||'guest'}`;
-function mxTasks(){try{const x=JSON.parse(localStorage.getItem(MX_TASK_KEY())||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
-function mxSaveTasks(x){try{localStorage.setItem(MX_TASK_KEY(),JSON.stringify(x));return true}catch(e){warn('Nie udało się zapisać zadań na tym urządzeniu.');return false}}
-function mxDateLabel(d){if(!d)return 'Bez terminu';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('pl-PL',{day:'numeric',month:'short'})}
-function mxTaskStatus(t){if(t.done)return 'Zrobione';if(!t.due)return 'Bez terminu';const n=new Date();n.setHours(0,0,0,0);const d=new Date(t.due+'T00:00:00');return d<n?'Po terminie':d.getTime()===n.getTime()?'Na dziś':'W planie'}
-V.td=async()=>{
- const all=mxTasks().sort((a,b)=>(a.done-b.done)||((a.due||'9999').localeCompare(b.due||'9999'))),open=all.filter(x=>!x.done),done=all.filter(x=>x.done),today=isoL(new Date()),late=open.filter(x=>x.due&&x.due<today).length;
- const row=t=>`<div class="mx-task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} aria-label="Oznacz jako wykonane" onchange="mxTaskToggle('${t.id}',this.checked)"><div class="mx-task-copy"><strong>${esc(t.title)}</strong><small>${[t.subject, t.note].filter(Boolean).map(esc).join(' · ')||'Zadanie własne'}</small></div><span class="mx-task-date ${t.due&&t.due<today&&!t.done?'late':t.due===today&&!t.done?'today':''}">${mxDateLabel(t.due)}</span><button class="gh sm" title="Usuń zadanie" onclick="mxTaskDelete('${t.id}')">×</button></div>`;
- return `<div class="mx-hero"><div class="mx-kicker">Twoja przestrzeń organizacji</div><h2>Wszystko pod kontrolą.</h2><p>Zapisuj sprawdziany, prace domowe i sprawy do załatwienia. Zadania są prywatne i dostępne na tym urządzeniu.</p><div class="mx-date">${new Date().toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})} · ${open.length} otwartych zadań</div></div>
- <div class="mx-task-wrap"><section class="pn"><div class="ph"><h3>Do zrobienia</h3><button class="mx-add-btn" onclick="mxTaskAdd()">＋ Dodaj zadanie</button></div><div class="pb">${open.length?open.map(row).join(''):'<div class="mx-task-empty">Nie masz otwartych zadań. Dodaj pierwsze zadanie i uporządkuj swój tydzień.</div>'}</div></section>
- <aside class="mx-task-side"><h3>Podsumowanie</h3><div style="display:flex;gap:18px;margin:14px 0"><div><b style="display:block;font-size:27px;color:#244b40">${open.length}</b><small style="font-size:11px;color:#718078">otwarte</small></div><div><b style="display:block;font-size:27px;color:#a54e2b">${late}</b><small style="font-size:11px;color:#718078">po terminie</small></div><div><b style="display:block;font-size:27px;color:#52743d">${done.length}</b><small style="font-size:11px;color:#718078">zrobione</small></div></div><p>To osobisty organizer — nie wysyła zadań do nauczycieli ani nie zmienia danych w szkolnym dzienniku.</p><div style="margin-top:16px;padding-top:14px;border-top:1px solid #dce7d8"><b style="font-size:12px;color:#244b40">Ukończone ostatnio</b>${done.slice(0,3).map(t=>`<div style="font-size:12px;color:#748179;margin-top:8px">✓ ${esc(t.title)}</div>`).join('')||'<p style="margin-top:7px">Brak ukończonych zadań.</p>'}</div></aside></div>`;
-};
-function mxTaskAdd(){modal(`<div class="box"><h3 class="mh">＋ Nowe zadanie</h3><label class="lb">Co trzeba zrobić?</label><input id="mxt-title" type="text" maxlength="120" placeholder="Np. Przygotować się do sprawdzianu"><div class="grid grid-cols-2 gap-3 mt-3"><div><label class="lb">Termin</label><input id="mxt-due" class="inp" type="date" min="2020-01-01"></div><div><label class="lb">Przedmiot / obszar</label><input id="mxt-sub" type="text" maxlength="60" placeholder="Np. Matematyka"></div></div><label class="lb mt-3">Notatka (opcjonalnie)</label><textarea id="mxt-note" rows="3" maxlength="300" placeholder="Zakres materiału, strony, szczegóły…"></textarea><div class="flex justify-end gap-2 mt-4"><button class="gh" onclick="closeModal()">Anuluj</button><button class="btn" onclick="mxTaskCommit()">Zapisz zadanie</button></div></div>`);setTimeout(()=>$('#mxt-title')?.focus(),50)}
-function mxTaskCommit(){const title=$('#mxt-title')?.value.trim();if(!title)return warn('Wpisz treść zadania.');const a=mxTasks();a.push({id:crypto.randomUUID?.()||String(Date.now()),title,due:$('#mxt-due')?.value||'',subject:$('#mxt-sub')?.value.trim()||'',note:$('#mxt-note')?.value.trim()||'',done:false,created:new Date().toISOString()});if(mxSaveTasks(a)){closeModal();go('td');toast('Dodano zadanie')}}
-function mxTaskToggle(id,on){const a=mxTasks(),t=a.find(x=>x.id===id);if(!t)return;t.done=on;t.completed=on?new Date().toISOString():null;mxSaveTasks(a);render(true)}
-function mxTaskDelete(id){const a=mxTasks().filter(x=>x.id!==id);if(mxSaveTasks(a)){render(true);toast('Usunięto zadanie')}}
-const mxBaseNav=nav;nav=function(){mxBaseNav();if(!me)return;const item=`<button class="nv ${tab==='td'?'on':''}" onclick="go('td')">${ic('nt')}<span>Moje zadania</span></button>`;const side=$('#nav');if(side&&!side.querySelector('[data-mx=tasks]')){const wrap=document.createElement('div');wrap.innerHTML=`<div class="ng">Organizacja</div>${item}`;wrap.querySelector('button').dataset.mx='tasks';side.appendChild(wrap)}else if(side?.querySelector('[data-mx=tasks]'))side.querySelector('[data-mx=tasks]').classList.toggle('on',tab==='td');const mob=$('#mnav');if(mob&&!mob.querySelector('[data-mx=tasks]')){const b=document.createElement('button');b.className='nv';b.dataset.mx='tasks';b.innerHTML=ic('nt')+'<span>Zadania</span>';b.onclick=()=>go('td');mob.appendChild(b)}else if(mob?.querySelector('[data-mx=tasks]'))mob.querySelector('[data-mx=tasks]').classList.toggle('on',tab==='td');if(tab==='td')$('#ptitle').textContent='Moje zadania'};
-const mxBaseRender=render;render=async function(silent){await mxBaseRender(silent);if(tab==='home'&&me){const main=$('#main');if(main&&!main.querySelector('.mx-hero')){const role={student:'Twój dzień, Twoje tempo.',parent:'Ważne sprawy szkolne w jednym miejscu.',teacher:'Dzień dobry. Czas na dobry plan.',director:'Przegląd szkoły zaczyna się tutaj.'}[me.role]||'Witaj w swoim dzienniku.';const d=new Date();const hero=document.createElement('section');hero.className='mx-hero';hero.innerHTML=`<div class="mx-kicker">MINERVA · CENTRUM DNIA</div><h2>${role}</h2><p>Plan, postępy i komunikacja — najważniejsze informacje zebrane w jednym, spokojnym widoku.</p><div class="mx-date">${d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} <span style="color:#c6d4cc;font-weight:500"> · ${mxTasks().filter(x=>!x.done).length} zadań w Twoim organizerze</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1"><button class="mx-add-btn" onclick="go('td')">＋ Moje zadania</button><button type="button" style="border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:11px;padding:8px 13px;font-size:12px;font-weight:700" onclick="go('pl')">Zobacz plan lekcji</button><button type="button" style="border:1px solid #ffffff44;background:#ffffff12;color:#fff;border-radius:11px;padding:8px 13px;font-size:12px;font-weight:700" onclick="go('msg')">Wiadomości</button></div>`;main.insertBefore(hero,main.firstChild)}}};
-function mxSearchOpen(){const el=$('#mx-search');if(!el)return;el.classList.add('open');$('#mx-search-q').value='';mxSearchPaint('');setTimeout(()=>$('#mx-search-q').focus(),30)}
-function mxSearchClose(){$('#mx-search')?.classList.remove('open')}
-function mxSearchPaint(q=''){const query=q.trim().toLocaleLowerCase('pl'),out=$('#mx-search-results');if(!out)return;const items=MX_NAV.filter(([k,l])=>{if(!me)return false;if(k==='js'&&!(me.role==='parent'||(staff()&&(dir()||isHome()))))return false;if(['bh','cl','pr'].includes(k)&&!(staff()&&(dir()||isHome())))return false;if(k==='ad'&&!dir())return false;if(k==='ps'&&!STANDALONE)return false;return (l+' '+k).toLocaleLowerCase('pl').includes(query)}).map(([k,l,d])=>({k,l,d,icn:ic(k)}));
- const people=me?Object.values(P).filter(p=>(nm(p.id)||'').toLocaleLowerCase('pl').includes(query)&&query.length>1).slice(0,5).map(p=>({k:null,l:nm(p.id),d:RL[p.role]||'Osoba',icn:ic('cl'),pid:p.id})):[];
- const subjects=me?SUB.filter(x=>(x.name||'').toLocaleLowerCase('pl').includes(query)&&query.length>1).slice(0,4).map(x=>({k:'pl',l:x.name,d:'Przedmiot · Plan lekcji',icn:ic('pl')})):[];
- const all=[...items,...people,...subjects];out.innerHTML=all.length?all.map((x,i)=>`<button class="mx-search-result" data-i="${i}" onclick="${x.pid?`mxSearchPerson('${x.pid}')`:`mxSearchGo('${x.k}')`}"><span class="mx-sr-ic">${x.icn}</span><span><b>${esc(x.l)}</b><small>${esc(x.d)}</small></span><span style="margin-left:auto;color:#9aa69c">↗</span></button>`).join(''):'<div class="mx-task-empty">Brak wyników. Spróbuj innej frazy.</div>';
-}
-function mxSearchGo(k){mxSearchClose();if(k)go(k)}
-function mxSearchPerson(id){mxSearchClose();if(P[id]?.role==='student'&&staff()){go('cl');toast('Wybierz klasę ucznia, aby zobaczyć szczegóły.')}else if(P[id]?.role==='student'&&me.role==='parent'){sid=id;go('gr')}else{go('msg');pre={to:id};}}
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();mxSearchOpen()}if(e.key==='Escape')mxSearchClose()});
 </script>
 
 </body>
