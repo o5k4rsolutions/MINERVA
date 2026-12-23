@@ -1150,6 +1150,37 @@ select.inp:focus-visible{outline:3px solid #1e2a7826!important;border-color:var(
  .btn,.gh,.tile,.pn,.gc,.qk,.nv,.ddb{transition:none!important}
 }
 </style>
+<style id="v75">
+:root{--r:14px;--sh:0 1px 2px #17254a0a,0 4px 14px -10px #17254a24;--sh2:0 12px 28px -18px #17254a40}
+.pn,.tile,.st div,.hm-c,.plc,.mtl,.tpc,.tbk,.fcard{border-radius:14px!important;box-shadow:var(--sh)!important}
+.pn>.ph{border-radius:13px 13px 0 0!important}
+.btn,.gh,.hm-action,.hm-g,.plg,.lc,.ddb,.inp,input[type=text],input[type=password],textarea{border-radius:9px!important}
+.btn,.gh,.tile,.pn,.gc,.qk,.nv,.ddb,.hm-action{transition:background-color .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease!important}
+.btn:hover,.gh:hover,.tile:hover,.gc:hover,.side .nv:hover,.hm-action:hover{transform:none!important}
+.btn:active,.gh:active{transform:none!important}
+#modal.show{animation:modalFade .14s ease-out both!important}
+#modal.show .box,#modal.show .box.pg{animation:modalFade .14s ease-out both!important}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+#main.ain{animation:pageFade .16s ease-out both!important}
+#main.ain>*,#main.ain .tile,#main.ain tbody tr{animation:none!important}
+@keyframes pageFade{from{opacity:.75}to{opacity:1}}
+#splash{transition:opacity .2s ease,visibility .2s!important}
+#splash.out{opacity:0;transform:none!important;filter:none!important}
+#splash .bar,#splash .pgw,#splash .tx,#splash .pgm{display:none!important}
+#splash .sp{display:block!important;width:38px;height:38px;margin-top:26px;border:3px solid #ffffff35;border-top-color:#fff;border-radius:50%;animation:uiSpin .8s linear infinite}
+@keyframes uiSpin{to{transform:rotate(360deg)}}
+.ui-loading{min-height:220px;display:grid;place-content:center;justify-items:center;gap:.8rem;color:var(--mu);font-size:.9rem}
+.ui-spinner{width:34px;height:34px;border:3px solid #dce2ee;border-top-color:var(--in);border-radius:50%;animation:uiSpin .8s linear infinite}
+.load-error .pb{padding:1.25rem}
+.load-error-row{display:flex;align-items:center;gap:.8rem;margin-bottom:1rem}
+.load-error-row b{font-size:1rem}
+.load-error-row p{margin:.2rem 0 0;font-size:.85rem}
+.load-error-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:#fff1f0;color:#b42318;font-weight:800}
+.load-error-details{margin-top:1rem;color:var(--mu);font-size:.78rem}
+.load-error-details summary{cursor:pointer}
+.load-error-details code{display:block;margin-top:.4rem;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.75rem}
+@media(prefers-reduced-motion:reduce){#main.ain,.ui-spinner,#splash .sp{animation:none!important}.ui-spinner,#splash .sp{border-top-color:var(--in)}#splash .sp{border-color:#ffffff55;border-top-color:#fff}}
+</style>
 </head>
 <body>
 <div id="off" role="alert"><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-10-3.3M5 12.5a10 10 0 0 1 3-1.9M19 12.5a10 10 0 0 0-3.5-2M8.5 16a5 5 0 0 1 2-1.1M15.5 16a5 5 0 0 0-1.4-1M12 19.5h.01M3 3l18 18"/></svg><h2>Brak połączenia z internetem</h2><p>Sprawdź Wi‑Fi lub dane komórkowe. Dziennik wróci automatycznie, gdy sieć znów będzie dostępna.</p><button type="button" onclick="offTry()">Spróbuj ponownie</button></div></div>
@@ -1462,13 +1493,13 @@ function nav(){document.body.classList.toggle('ish',tab==='home');
 }
 function go(k){if(attDirty&&tab==='at'){ask('Masz niezapisane zmiany frekwencji. Odrzucić je?','Odrzuć').then(ok=>{if(ok){attDirty=false;go(k)}});return}if(k==='at'&&tab!=='at'){if(atKeep)atKeep=false;else atSel=false}tab=k;detail=null;dirty=false;if(k==='ad'){adTab=null;adGrp=null}if(k==='gr'){gmode=gN||'list';gN=null}if(['ann','gr','nt'].includes(k)){dots[k]=0;markSeen(k)}if(k==='pl'){plSeen=new Date().toISOString();markSeen('pl')}nav();render();scrollTo(0,0)}
 async function render(silent){
-  const my=++rid;detail=null;if(silent!==true){dirty=false;$('#main').innerHTML=[1,2,3].map(()=>'<div class="pn pb"><div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel" style="width:80%"></div></div>').join('')}
+  const my=++rid;detail=null;if(silent!==true){dirty=false;$('#main').innerHTML='<div class="ui-loading" role="status"><span class="ui-spinner" aria-hidden="true"></span><span>Wczytywanie danych…</span></div>'}
   try{
     let kids='';
     if(me.role==='parent'&&KIDS.length>1&&['gr','nt','at','pl','ev'].includes(tab))kids=`<div class="pn pb flex items-center gap-3"><span class="lb" style="margin:0">Dziecko</span><div style="min-width:240px">${dd('kid',KIDS.map(i=>[i,nm(i)]),sid,{on:x=>{sid=x;rr()}})}</div></div>`;
     const h=await V[tab]();if(my!==rid)return;
     $('#main').innerHTML=kids+h;if(silent!==true)animIn();
-  }catch(e){if(my!==rid)return;if(!navigator.onLine){try{offShow()}catch{}return}$('#main').innerHTML=`<div class="pn pb">Nie udało się wczytać danych. <button class="btn ml-3" onclick="render()">Spróbuj ponownie</button><p class="text-xs mu mt-2">${esc(e.message||e)}</p></div>`}
+  }catch(e){if(my!==rid)return;if(!navigator.onLine){try{offShow()}catch{}return}$('#main').innerHTML=`<section class="pn load-error" role="alert"><div class="pb"><div class="load-error-row"><span class="load-error-icon" aria-hidden="true">!</span><div><b>Nie udało się wczytać danych</b><p class="mu">Sprawdź połączenie i spróbuj ponownie.</p></div></div><button class="btn" onclick="render()">Spróbuj ponownie</button><details class="load-error-details"><summary>Szczegóły błędu</summary><code>${esc(e.message||e)}</code></details></div></section>`}
 }
 async function refresh(quiet){
   if(refreshPromise)return refreshPromise;
@@ -1544,7 +1575,8 @@ function weekGrid(data,cell){
 const V={};V.ps=()=>viewPs();
 V.home=async()=>{
   const pup=me.role==='student'||me.role==='parent',ids=me.role==='student'?[me.id]:KIDS,now=new Date(),wd=now.getDay(),cid=pup?ST[sid]?.class_id:null,E=Promise.resolve({data:[],count:0}),hd=hol(now),since=me.prev_seen||new Date(0).toISOString(),d3=isoL(addD(now,-3));
-  let nd=addD(now,1),g0=0;while(g0++<10&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
+  let nd=addD(now,1),g0=0;while(g0++<31&&(nd.getDay()<1||nd.getDay()>5||hol(nd)))nd=addD(nd,1);
+  const hasNextSchoolDay=nd.getDay()>=1&&nd.getDay()<=5&&!hol(nd);
   const [a,g,m,tt,ab,j,tn,evs]=await Promise.all([
     sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(4),
     pup&&ids.length?sb.from('grades').select('*').in('student_id',ids).order('created_at',{ascending:false}).limit(30):E,
@@ -1555,7 +1587,7 @@ V.home=async()=>{
   const mt=T.filter(t=>t.teacher_id===me.id).map(t=>t.id),n=x=>`<p class="mu text-sm">${x}</p>`,row=h=>`<div class="py-2 border-b last:border-0" style="border-color:var(--ln)">${h}</div>`,lk=(k,l)=>`<a class="lk" onclick="go('${k}')">${l}</a>`;
   const sc0=r=>pup?r.class_id===cid:mt.includes(r.teaching_id)||r.sub===me.id,nowM=now.getHours()*60+now.getMinutes(),endB=e=>{const b=BELLS[e.n-1];return b&&b[1]?tmin2(b[1]):0},pastE=e=>endB(e)<nowM;
   let les=hd?[]:entries(tt.data||[],mon(now),r=>r.d===isoL(now)&&sc0(r)).sort((a,b)=>a.n-b.n),nextDay=false;
-  const nes=entries(tn.data||[],mon(nd),r=>r.d===isoL(nd)&&sc0(r)).sort((a,b)=>a.n-b.n),dn=Math.round((new Date(isoL(nd)+'T12:00')-new Date(isoL(now)+'T12:00'))/864e5),when=dn===1?'jutro':({1:'w poniedziałek',2:'we wtorek',3:'w środę',4:'w czwartek',5:'w piątek'}[nd.getDay()]);
+  const nes=entries(tn.data||[],mon(nd),r=>r.d===isoL(nd)&&sc0(r)).sort((a,b)=>a.n-b.n),dn=Math.round((new Date(isoL(nd)+'T12:00')-new Date(isoL(now)+'T12:00'))/864e5),when=dn===1?'jutro':({1:'w poniedziałek',2:'we wtorek',3:'w środę',4:'w czwartek',5:'w piątek'}[nd.getDay()]||'w najbliższym dniu zajęć');
   if(les.filter(e=>e.st!=='cancel'&&e.st!=='moved').every(pastE)){les=nes;nextDay=true}
   const plan=(hd?`<p class="tag r mb-2">${hd}</p>`:'')+(les.length?les.map(e=>{const t=T.find(x=>x.id===e.teaching_id),dead=e.st==='cancel'||e.st==='moved',nogo=pup||nextDay||dead||(e.st==='sub'&&e.sub!==me.id&&!dir());return `<div class="flex items-center gap-3 py-2 border-b last:border-0" style="border-color:var(--ln)${nogo?'':';cursor:pointer'}${dead||(!nextDay&&pastE(e))?';opacity:.55':''}" ${nogo?'':`title="Sprawdź obecność" onclick="curT='${e.teaching_id}';curL=${e.n};curD=isoL(new Date());if(dir())atDirC='mine';atManual=false;atSel=true;atKeep=true;go('at')"`}><span class="av">${e.n}</span><div class="flex-1"><div class="font-semibold"${dead?' style="text-decoration:line-through"':''}>${esc(sn(e.subj||t?.subject_id))}</div><div class="text-xs mu">${pup||e.st==='sub'?esc(nm(e.sub||t?.teacher_id)):'klasa '+esc(cn(e.class_id))}${!pup&&e.st==='sub'?' · klasa '+esc(cn(e.class_id)):''}</div>${chTag(e)}</div><div class="text-xs mu">${(BELLS[e.n-1]||[]).join('-')}</div></div>`}).join(''):n('Brak lekcji w planie.'));
   const msgs=(m.data||[]).filter(r=>r.messages&&!r.messages.recalled_at).map(r=>r.messages).sort((x,y)=>y.created_at.localeCompare(x.created_at)).slice(0,4);
@@ -1570,7 +1602,7 @@ V.home=async()=>{
    +pn('Ogłoszenia',(a.data||[]).map(x=>row(`<b>${esc(x.title)}</b><div class="text-xs mu">${esc(nm(x.author_id))} · ${fd(x.created_at)}</div><p class="text-sm">${esc(plain(x.body).slice(0,140))}${plain(x.body).length>140?'…':''}</p>`)).join('')||n('Brak ogłoszeń.'),lk('ann','Wszystkie'),'ann')
    +pn('Nieprzeczytane wiadomości',msgs.map(x=>`<div class="py-2 cursor-pointer" onclick="mtab='in';go('msg');openMsg('${x.id}')"><b>${esc(x.subject)}</b><div class="text-xs mu">${esc(snd(x))} · ${fd(x.created_at)}</div></div>`).join('')||n('Brak nowych wiadomości.'),lk('msg','Skrzynka'),'msg');
   return `<div class="mb-4"><div class="text-xl font-bold">Dzień dobry, ${esc(me.first_name)}!</div><div class="text-sm mu">${now.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}</div></div>
-  <div class="grid lg:grid-cols-3 gap-4 items-start"><div>${pn(nextDay?'Plan na '+(when==='jutro'?'jutro':when.replace(/^we? /,'')):'Dzisiejszy plan zajęć',plan,lk('pl','Cały plan'),'pl')}</div><div>${evPanel}${c2}</div><div>${c3}</div></div>`;
+  <div class="grid lg:grid-cols-3 gap-4 items-start"><div>${pn(nextDay?(hasNextSchoolDay?'Plan na '+(when==='jutro'?'jutro':when.replace(/^we? /,'')):'Najbliższe lekcje'):'Dzisiejszy plan zajęć',plan,lk('pl','Cały plan'),'pl')}</div><div>${evPanel}${c2}</div><div>${c3}</div></div>`;
 };
 V.msgOld=async()=>{
   const [i,s]=await Promise.all([sb.from('message_recipients').select('read_at,messages(*)').eq('recipient_id',me.id),sb.from('messages').select('*').eq('sender_id',me.id).order('created_at',{ascending:false}).limit(100)]);
@@ -2133,7 +2165,7 @@ const tbAssign=()=>{if(!FV.tbab||!FV.tbas||!(FV.tbac||[]).length)return warn('Wy
   act(sb.from('textbook_assignments').upsert(FV.tbac.map(c=>({school_id:me.school_id,class_id:c,subject_id:FV.tbas,textbook_id:FV.tbab})),{onConflict:'class_id,subject_id'}),reload,'Przydzielono podręcznik klasom: '+FV.tbac.length)};
 const tbUnassign=async id=>await ask('Odebrać podręcznik tej klasie? Nauczyciel znów będzie wpisywał temat ręcznie.','Odbierz')&&act(sb.from('textbook_assignments').delete().eq('id',id),reload,'Odebrano przydział');
 const tbDel=async id=>await ask('Usunąć podręcznik wraz z działami, tematami i przydziałami do klas? Tematy już wpisane w lekcjach zostaną w dzienniku.','Usuń')&&act(sb.from('textbooks').delete().eq('id',id),async()=>{TBT={};await reload()},'Usunięto podręcznik');
-async function tbView(id){const b=TB.find(x=>String(x.id)===String(id));if(!b)return;modal('<div class="box w"><div class="skel"></div><div class="skel"></div></div>');
+async function tbView(id){const b=TB.find(x=>String(x.id)===String(id));if(!b)return;modal('<div class="box w"><div class="ui-loading" role="status"><span class="ui-spinner" aria-hidden="true"></span><span>Wczytywanie tematów…</span></div></div>');
   try{const D=await tbTopics(id),by={};D.topics.forEach(x=>(by[x.unit_id]=by[x.unit_id]||[]).push(x));
     modal(`<div class="box w"><h3 class="mh">${ic('book')} ${esc(b.name)}</h3><p class="text-sm mu mb-2">${esc(b.publisher||'')}${b.publisher?' · ':''}${D.units.length} działów · ${D.topics.length} tematów</p><div class="tbpick">${D.units.map(u=>`<div class="tbu"><div class="tbuh">${esc(u.name)}</div>${(by[u.id]||[]).map(x=>`<div class="tbt ro"><span>${esc(x.title)}</span></div>`).join('')}</div>`).join('')}</div><div class="flex justify-end mt-3"><button class="gh" onclick="closeModal()">Zamknij</button></div></div>`)}
   catch(e){closeModal();warn(e.message||String(e))}}
