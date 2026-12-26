@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Minerva"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Dziennik - Minerva</title>
-<meta name="app-version" content="7.1.0">
+<meta name="app-version" content="7.2.0">
 <meta name="claude:search" content="Dziennik elektroniczny Minerva: aplikacja webowa dla szkoły (logowanie przez Supabase) z planem lekcji, frekwencją, ocenami, zachowaniem, wiadomościami, wycieczkami i zastępstwami nauczycieli. Wygląda i działa jak aplikacja mobilna szkolnego dziennika (podobna do e-dziennik/VULCAN).">
 <link rel="icon" href="../themes/icon-dark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><meta name="color-scheme" content="light">
@@ -2498,9 +2498,8 @@ async function prnLoad(){let all=[],from=0;for(;;){const r=await sb.from('timeta
 function prnPage(doc,o){
   const W=297,H=210,mg=10,col=o.color,navy=[30,42,120],amber=[245,165,36],ink=col?[27,34,56]:[0,0,0],soft=col?[100,112,138]:[80,80,80],line=col?[200,208,224]:[0,0,0];
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-  if(col){doc.setFillColor(...navy);doc.rect(0,0,W,26,'F');doc.setFillColor(...amber);doc.rect(0,26,W,1.6,'F')}
-  else{doc.setDrawColor(0,0,0);doc.setLineWidth(.6);doc.line(mg,25,W-mg,25)}
-  doc.setTextColor(...(col?[255,255,255]:[0,0,0]));
+  doc.setDrawColor(...(col?navy:[0,0,0]));doc.setLineWidth(.6);doc.line(mg,27,W-mg,27);
+  doc.setTextColor(...(col?navy:[0,0,0]));
   const avp=W-2*mg-(o.logo?12*o.logo.w/o.logo.h:30)-6;
   sf(doc,'Pb');let tfp=22;doc.setFontSize(tfp);while(tfp>12&&doc.getTextWidth(o.title)>avp){tfp-=.5;doc.setFontSize(tfp)}doc.text(o.title,mg,14.5);
   sf(doc,'Hl');doc.setFontSize(10);doc.text(doc.splitTextToSize(o.sub+(school?' · '+school:''),avp).slice(0,2),mg,20.5,{lineHeightFactor:1.2});
@@ -2519,13 +2518,12 @@ function prnPage(doc,o){
     for(let d=1;d<=7;d++){const x=mg+lw+(d-1)*cw,it=o.cell(d,n);
       doc.setFillColor(...(col&&it?hx(it.fill):[255,255,255]));doc.setDrawColor(...line);doc.rect(x,y,cw,rh,'FD');
       if(!it)continue;
-      doc.setTextColor(...ink);sf(doc,'Hb');let fs=11,ls;
-      for(;fs>=6;fs-=.5){doc.setFontSize(fs);ls=doc.splitTextToSize(it.a,cw-4);if(ls.length<=(it.b?2:3))break}
-      const bs=Math.min(8.5,fs-1.5),lh=fs*.36,bl=it.b?sf(doc,'Hl')&&doc.setFontSize(bs)&&doc.splitTextToSize(it.b,cw-4).slice(0,1):[];
-      if(it.rm)bl.push('sala '+String(it.rm).replace(/^sala\s*/i,''));
-      const hA=ls.length*lh,hB=bl.length*bs*.36+(bl.length?1:0),y0=y+(rh-hA-hB)/2+lh*.8;
-      sf(doc,'Hb');doc.setFontSize(fs);doc.setTextColor(...ink);doc.text(ls,x+cw/2,y0,{align:'center',lineHeightFactor:1.05});
-      if(bl.length){sf(doc,'Hl');doc.setFontSize(bs);doc.setTextColor(...soft);doc.text(bl,x+cw/2,y0+(ls.length-1)*lh+bs*.36+1.6,{align:'center',lineHeightFactor:1.05})}}});
+      const L=[[it.a,'Hb',Math.min(10,rh*.72),ink]];
+      if(it.b)L.push([String(it.b),'Hl',Math.min(7.5,rh*.54),soft]);
+      if(it.rm)L.push(['sala '+String(it.rm).replace(/^sala\s*/i,''),'Hl',Math.min(7.5,rh*.54),soft]);
+      const hs=L.map(l=>l[2]*.3528*1.18);let yy=y+(rh-hs.reduce((p,q)=>p+q,0))/2;
+      L.forEach((l,j)=>{let z=l[2];sf(doc,l[1]);doc.setFontSize(z);while(z>4.5&&doc.getTextWidth(l[0])>cw-3){z-=.25;doc.setFontSize(z)}
+        doc.setTextColor(...l[3]);doc.text(l[0],x+cw/2,yy+hs[j]*.78,{align:'center',maxWidth:cw-2});yy+=hs[j]})}});
   sf(doc,'Hl');doc.setFontSize(7.5);doc.setTextColor(...soft);
   doc.text('© 2026 Dziennik elektroniczny Minerva. Wszelkie prawa zastrzeżone.',mg,H-6);
   doc.text('Wygenerowano: '+new Date().toLocaleDateString('pl-PL'),W-mg,H-6,{align:'right'})}
@@ -2538,7 +2536,7 @@ async function prnGo(o){
   const ids=o?o.ids:FV.prni||[];if(!ids.length)return warn('Wybierz co najmniej jedną pozycję.');
   const isC=o?o.c:prnT==='c',color=o?true:prnCol==='c',b=o?o.btn:$('#prnb'),lab=b.innerHTML,w=pdfWin();b.disabled=true;b.textContent='Generuję PDF…';
   try{
-    const [F,tt,logo]=await Promise.all([prnFonts(),prnLoad(),prnLogo(color)]),{jsPDF}=window.jspdf;
+    const [F,tt,logo]=await Promise.all([prnFonts(),prnLoad(),prnLogo(false)]),{jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
     Object.keys(F).forEach(k=>{doc.addFileToVFS(k+'.ttf',F[k]);doc.addFont(k+'.ttf',k,'normal')});
     const sorted=[...SUB].sort((a,b)=>a.name.localeCompare(b.name,'pl')),fillOf=sid=>PRN_PAL[Math.max(0,sorted.findIndex(x=>x.id===sid))%PRN_PAL.length];
@@ -2877,7 +2875,7 @@ const EVR=/^\u2063L\d+\u2063/,evLn=x=>{if(x.lesson_no!=null&&x.lesson_no!=='')re
 const evTitle=x=>String(x.title||'').replace(EVR,'').split('\n')[0],evDesc=x=>x.description||String(x.title||'').replace(EVR,'').split('\n').slice(1).join('\n').trim();
 const evLabel=x=>x.kind==='other'&&evTitle(x)?evTitle(x):(EVN[x.kind]||['Inne',''])[0];
 const evCovers=(x,ds)=>x.date<=ds&&(x.date_to||x.date)>=ds;
-const evTag=x=>{EVM[x.id]=x;const k=EVN[x.kind]||['Inne',''];return `<span class="tag ${k[1]} evp" title="Kliknij, aby zobaczyć szczegóły" onclick="event.stopPropagation();evShow('${x.id}')">${esc(evLabel(x))}</span>`};
+const evTag=x=>{EVM[x.id]=x;const k=EVN[x.kind]||['Inne',''];return `<span class="tag ${k[1]} evp" title="Kliknij, aby zobaczyć szczegóły" onclick="event.stopPropagation();evShow('${x.id}')"><b>${esc(evLabel(x))}</b>${evTitle(x)&&evTitle(x)!==evLabel(x)?'<br>'+esc(evTitle(x)):''}<br>${evLn(x)!=null?'lekcja '+evLn(x)+', ':''}kl. ${esc(cn(x.class_id))}</span>`};
 function evShow(id){const x0=EVM[id];if(!x0)return;const x={...x0,lesson_no:evLn(x0)};const k=EVN[x.kind]||['Inne',''],hrs=x.lesson_no?(BELLS[x.lesson_no-1]||[]).join(' - '):'',
   when=x.lesson_no?`${fdl(x.date)} · lekcja ${x.lesson_no}${hrs?' ('+hrs+')':''}`:((x.date_to&&x.date_to!==x.date?fdl(x.date)+' - '+fdl(x.date_to):fdl(x.date))+' · cały dzień'),
   who=staff()&&x.student_ids?.length?x.student_ids.map(i=>esc(ln(i))).join(', '):'cała klasa',can=staff()&&(dir()||x.created_by===me.id),ti=evTitle(x),ds=evDesc(x);
@@ -2930,7 +2928,7 @@ V.ev=async()=>{
   const days=Array.from({length:count},(_,i)=>{const d=addD(first,i-offset);return{date:isoL(d),day:d.getDate(),month:d.getMonth()===m}});
   const weekdays=['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>`<div class="ev-cal-head">${x}</div>`).join('');
   const cells=days.map(d=>{
-    const items=rows.filter(x=>evCovers(x,d.date)),shown=items.slice(0,3),out=items.length>shown.length?`<div class="ev-cal-more">+${items.length-shown.length} więcej</div>`:'';
+    const items=rows.filter(x=>evCovers(x,d.date)),shown=items,out=items.length>shown.length?`<div class="ev-cal-more">+${items.length-shown.length} więcej</div>`:'';
     const cls=['ev-cal-day',d.month?'':'out',d.date===isoL(new Date())?'today':'',d.date===evSelected?'selected':''].filter(Boolean).join(' ');
     return `<div class="${cls}"><div class="ev-cal-top"><button class="ev-cal-date" aria-label="${fdl(d.date)}" onclick="evCalPick('${d.date}')">${d.day}</button>${staff()&&classes.length?`<button class="ev-cal-add" title="Dodaj wydarzenie" aria-label="Dodaj wydarzenie ${fdl(d.date)}" onclick="evAddCal('${d.date}')">+</button>`:''}</div><div class="ev-cal-events">${shown.map(evTag).join('')}${out}</div></div>`
   }).join('');
@@ -3289,6 +3287,39 @@ n.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;edi
 ['pointerup','pointercancel','pointerleave'].forEach(e=>n.addEventListener(e,()=>clearTimeout(t)));
 n.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false}},true);
 n.addEventListener('contextmenu',e=>e.preventDefault());n.style.userSelect=n.style.webkitUserSelect='none'})();
+</script>
+<style id="theme">
+body,button,input,select,textarea,h1,h2,h3{font-family:Helvetica,Arial,sans-serif!important}
+body{background:#eef0f3!important}
+.mbar{background:#24272d!important}
+.mhero{background:#fff!important;color:#1d2430!important;border-bottom:3px solid #1f3a68;padding-bottom:10px!important}
+.top{background:#fff!important}
+@media(min-width:768px){.mhero .mrow img{background:#1f3a68;padding:10px 14px;border-radius:6px}
+ .mics button{color:#1d2430!important}.mics i{border:1px solid #c3c9d3!important;box-shadow:none!important;border-radius:8px!important;background:#f6f7f9!important;color:#1f3a68!important}
+ .mics button.on i{background:#1f3a68!important;color:#fff!important}}
+.pn,.plc,.hm-c,.wit{border-radius:6px!important;box-shadow:none!important;border:1px solid #cfd4dc!important;background:#fff!important}
+.pn>.ph{background:#e6e9ee!important;border-bottom:1px solid #cfd4dc!important;border-radius:5px 5px 0 0!important;padding:.55rem .9rem!important}
+.ph h3{font-size:.95rem!important}
+#main table td,#main table th{border:1px solid #d9dde4;padding:.4rem .6rem}
+#main table thead th{background:#f0f2f5}
+.btn,.gh,.inp{border-radius:6px!important;box-shadow:none!important}
+.btn{background:#1f3a68!important}
+.schoolbar{background:#1f3a68;color:#fff;border-radius:6px;padding:16px 18px;margin-bottom:12px}
+.schoolbar b{display:block;font-size:1.25rem;line-height:1.3}.schoolbar span{font-size:.85rem;opacity:.85}
+.ev-cal,.ev-cal-week{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}
+.ev-cal-head{background:#e6e9ee;border:1px solid #cfd4dc;text-align:center;padding:6px;font-weight:700;border-radius:0!important}
+.ev-cal-head:nth-child(n+6){background:#d5deea}
+.ev-cal-day{border:1px solid #d9dde4!important;border-radius:0!important;background:#fff!important;min-height:110px;height:auto!important;padding:4px!important;box-shadow:none!important}
+.ev-cal-day.out{background:#f4f5f7!important;opacity:.6}
+.ev-cal-day.today{background:#fff8e1!important}.ev-cal-day.selected{outline:2px solid #1f3a68;outline-offset:-2px}
+.ev-cal .evp{display:block!important;width:100%;margin:3px 0 0;padding:4px 6px!important;border-radius:4px!important;white-space:normal!important;text-align:left;font-size:.75rem;font-weight:400;line-height:1.3;overflow-wrap:anywhere}
+@media(min-width:768px){.ev-day-list,.pn:has(>.pb>.ev-selected-heading){display:none!important}}
+@media(max-width:767px){.ev-cal-day{min-height:56px}.ev-cal .evp{font-size:0;height:5px;padding:0!important;background:currentColor!important}}
+</style>
+<script>
+/* nazwa szkoły w panelu Start */
+(function(){const h=V.home;V.home=async()=>{const html=await h();
+return `<div class="schoolbar"><b>${esc(school||'Dziennik Minerva')}</b><span>${new Date().toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div>`+html.replace(`<p>${esc(school)}</p>`,'')}})();
 </script>
 </body>
 </html>
