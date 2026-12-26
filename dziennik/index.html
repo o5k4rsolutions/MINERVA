@@ -1221,7 +1221,7 @@ window.offShow=function(){o.classList.add('on')};
 <aside class="side md:w-60 md:h-screen md:sticky md:top-0 md:flex md:flex-col shrink-0">
   <div class="p-4"><img src="../themes/logo-horizontal-white.svg" class="h-10 w-auto max-w-full" alt="Minerva"></div>
   <div class="px-4 pb-3 mb-2 border-b border-white/10"><div class="font-bold text-lg" id="ptl"></div><div id="pnm"></div><div id="pcl" class="text-xs text-white/60"></div></div><nav id="nav" class="md:flex-1 overflow-y-auto"></nav>
-  <div class="p-4 border-t border-white/10"><div id="who" class="text-xs text-white/70"></div><div class="sfoot"><button onclick="refresh()">Odśwież</button><button onclick="logout()">Wyloguj</button></div></div>
+  <div class="p-4 border-t border-white/10"><div id="who" class="text-xs text-white/70"></div></div>
 </aside>
 <div class="flex-1 min-w-0">
   <div class="top bg-white border-b sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-3" style="border-color:var(--ln)">
@@ -3282,19 +3282,6 @@ V.ck=async()=>{
 function todoOpen(teachingId,date,lessonNo){curT=teachingId;curD=date;curL=lessonNo;atManual=true;atSel=true;atKeep=true;go('at')}
 </script>
 
-<style>
-#mh,.top,body.ish .top{display:none!important}
-body{background:#f4f5f7!important}
-.sfoot{display:flex;gap:8px;margin-top:10px}.sfoot button{flex:1;padding:7px;border:1px solid #ffffff40;border-radius:6px;background:none;color:#fff}
-@media(min-width:768px){div:has(>aside.side){display:flex!important;align-items:flex-start}
- aside.side{display:flex!important;flex-direction:column;width:240px!important;height:100vh;position:sticky;top:0;background:#1f2a44!important}
- #main{flex:1;max-width:1180px;margin:0!important;padding:24px 28px!important}}
-@media(max-width:767px){#main{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}}
-.side .nv{border-radius:6px!important;margin:1px 8px!important;width:calc(100% - 16px)!important;padding:.55rem .8rem!important}
-#main .pn,#main .plc,#main .hm-c,#main .wit{border-radius:6px!important;box-shadow:none!important;border:1px solid #dde0e6!important}
-#main .wit{background:#fff!important;color:#1b2230!important}#main .wit *{color:inherit!important}
-.btn,.gh{border-radius:6px!important;box-shadow:none!important;background-image:none!important}
-</style>
 <script>
 /* przytrzymanie dolnego paska = edycja przycisków */
 (function(){const n=document.getElementById('mnav');let t,held=false;
